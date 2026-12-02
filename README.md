@@ -130,3 +130,4 @@ the email is printed in the server console.
   `<Suspense>` boundary. The player and admin layouts already provide one.
 - If the project folder is synced by iCloud (it lives under `Desktop`), macOS can create duplicate files
   such as `file 2.ts` inside `.next`, which breaks the dev server. Deleting the `.next` folder fixes it.
+# lodo-king-connecter
