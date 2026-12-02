@@ -9,6 +9,7 @@ import { Card, CardHeader, PageHeader } from "@/components/ui/card";
 import { Notice } from "@/components/ui/states";
 import { site } from "@/lib/site";
 import { AvatarUploader, CopyButton, PasswordForm, ProfileForm, SignOutEverywhere } from "./profile-forms";
+import { PhoneForm } from "./phone-form";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -64,6 +65,10 @@ export default async function ProfilePage() {
                 gameNameNote={gameNameWait ? `You can change your game name again on ${day(gameNameWait)}.` : `Separate from your username here. ${every(settings.game_name_change_cooldown_days)} Locked while you have an unfinished match.`}
               />
             </div>
+          </Card>
+          <Card>
+            <CardHeader title="Phone number" description="Used with your password to sign in." />
+            <PhoneForm current={(await prisma.user.findUnique({ where: { id: user.id }, select: { phone: true } }))?.phone ?? null} />
           </Card>
           <Card>
             <CardHeader title="Password" description="Changing your password signs you out on your other devices." />

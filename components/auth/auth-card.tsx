@@ -6,10 +6,18 @@ import { Card } from "@/components/ui/card";
 import { Logo } from "@/components/shell/logo";
 import { site } from "@/lib/site";
 
-/** Sends people who are already signed in straight to their dashboard. */
+/**
+ * Sends people who are already signed in to their start page (players: Create game; admins: admin overview).
+ * If the session cannot be read here, the sign-in form is shown instead of an error page.
+ */
 async function RedirectIfSignedIn() {
-  const user = await getCurrentUser();
-  if (user && user.status !== "SUSPENDED") redirect("/dashboard");
+  let user = null;
+  try {
+    user = await getCurrentUser();
+  } catch {
+    user = null;
+  }
+  if (user && user.status !== "SUSPENDED") redirect(user.role === "PLAYER" ? "/create" : "/admin");
   return null;
 }
 

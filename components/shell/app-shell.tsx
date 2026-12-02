@@ -1,11 +1,11 @@
 "use client";
 import { NotificationMenu, type MenuNotification } from "./notification-menu";
+import { ThemeToggle } from "@/components/ui/theme";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
-  Bell, ChartNoAxesColumn, ClipboardList, Flag, History, LayoutDashboard, LogOut, Menu, Palette, ScrollText, Settings, ShieldCheck, Swords, Trophy, UserRound, Users, Wallet, X,
-} from "lucide-react";
+  Bell, ChartNoAxesColumn, ClipboardList, Flag, History, LayoutDashboard, LogOut, Menu, Palette, ScrollText, Settings, ShieldCheck, Swords, Trophy, UserRound, Users, Wallet, X, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { ROLE_LABELS, isAdminRole, type Role } from "@/lib/auth/roles";
 import { Avatar } from "@/components/ui/cards";
@@ -13,7 +13,7 @@ import { Logo } from "./logo";
 import { ADMIN_NAV, PLAYER_NAV, isActive, type NavItem } from "./nav";
 
 const ICONS: Record<string, typeof Bell> = {
-  dashboard: LayoutDashboard, matches: Swords, history: History, stats: ChartNoAxesColumn, leaderboard: Trophy, notifications: Bell, profile: UserRound,
+  dashboard: LayoutDashboard, create: Plus, matches: Swords, history: History, stats: ChartNoAxesColumn, leaderboard: Trophy, notifications: Bell, profile: UserRound,
   players: Users, reviews: ShieldCheck, disputes: Flag, transactions: Wallet, settings: Settings, audit: ScrollText, kit: Palette,
 };
 export type ShellUser = { displayName: string; username: string; role: Role; avatarUrl: string | null };
@@ -107,6 +107,7 @@ export function AppShell({ area, user, unreadCount = 0, notifications = [], mark
             {area === "player" && (
               <NotificationMenu items={notifications} unreadCount={unreadCount} markAllRead={markAllRead ?? (async () => {})} />
             )}
+            <ThemeToggle />
             <Link href="/profile" aria-label="Your profile" className="rounded-full p-1 hover:bg-ink-800"><Avatar name={user.displayName} src={user.avatarUrl} size="sm" /></Link>
           </div>
         </header>

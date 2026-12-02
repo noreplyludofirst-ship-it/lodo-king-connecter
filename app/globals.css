@@ -9,31 +9,81 @@
  *   gold-*   highlight for wins and key numbers
  *   token-*  the four brand accent colours, used sparingly as accents
  */
+/* Colour values. The dark theme is the default; [data-theme="light"] switches the same names to the bright palette. */
+:root, :root[data-theme="dark"] {
+  --c-ink-950: #07080d;
+  --c-ink-900: #0c0e15;
+  --c-ink-850: #11141d;
+  --c-ink-800: #171b27;
+  --c-ink-700: #1f2433;
+  --c-ink-600: #2b3246;
+  --c-ink-500: #3d4660;
+  --c-mist-50: #f5f6fb;
+  --c-mist-200: #d3d8e6;
+  --c-mist-300: #b3bace;
+  --c-mist-400: #9199b0;
+  --c-mist-500: #6f778d;
+  --c-brand-200: #d4caff;
+  --c-brand-300: #b9a8ff;
+  --c-brand-400: #9c86ff;
+  --c-brand-500: #7f61ff;
+  --c-brand-600: #6846f0;
+  --c-brand-700: #5334c7;
+  --c-gold-300: #ffd98a;
+  --c-gold-400: #ffc857;
+  --c-gold-500: #f5a524;
+}
+:root[data-theme="light"] {
+  --c-ink-950: #f5f6fb;
+  --c-ink-900: #ffffff;
+  --c-ink-850: #ffffff;
+  --c-ink-800: #eef1f8;
+  --c-ink-700: #dde2ee;
+  --c-ink-600: #c7cedd;
+  --c-ink-500: #a4adc2;
+  --c-mist-50: #141826;
+  --c-mist-200: #2a3047;
+  --c-mist-300: #3c4460;
+  --c-mist-400: #5b6480;
+  --c-mist-500: #7a8299;
+  --c-brand-200: #4a36c4;
+  --c-brand-300: #5a3fd6;
+  --c-brand-400: #6846f0;
+  --c-brand-500: #6846f0;
+  --c-brand-600: #5334c7;
+  --c-brand-700: #422aa0;
+  --c-gold-300: #b7791f;
+  --c-gold-400: #b7791f;
+  --c-gold-500: #c27a10;
+  color-scheme: light;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+
 @theme {
-  --color-ink-950: #07080d;
-  --color-ink-900: #0c0e15;
-  --color-ink-850: #11141d;
-  --color-ink-800: #171b27;
-  --color-ink-700: #1f2433;
-  --color-ink-600: #2b3246;
-  --color-ink-500: #3d4660;
+  --color-ink-950: var(--c-ink-950);
+  --color-ink-900: var(--c-ink-900);
+  --color-ink-850: var(--c-ink-850);
+  --color-ink-800: var(--c-ink-800);
+  --color-ink-700: var(--c-ink-700);
+  --color-ink-600: var(--c-ink-600);
+  --color-ink-500: var(--c-ink-500);
 
-  --color-mist-50: #f5f6fb;
-  --color-mist-200: #d3d8e6;
-  --color-mist-300: #b3bace;
-  --color-mist-400: #9199b0;
-  --color-mist-500: #6f778d;
+  --color-mist-50: var(--c-mist-50);
+  --color-mist-200: var(--c-mist-200);
+  --color-mist-300: var(--c-mist-300);
+  --color-mist-400: var(--c-mist-400);
+  --color-mist-500: var(--c-mist-500);
 
-  --color-brand-200: #d4caff;
-  --color-brand-300: #b9a8ff;
-  --color-brand-400: #9c86ff;
-  --color-brand-500: #7f61ff;
-  --color-brand-600: #6846f0;
-  --color-brand-700: #5334c7;
+  --color-brand-200: var(--c-brand-200);
+  --color-brand-300: var(--c-brand-300);
+  --color-brand-400: var(--c-brand-400);
+  --color-brand-500: var(--c-brand-500);
+  --color-brand-600: var(--c-brand-600);
+  --color-brand-700: var(--c-brand-700);
 
-  --color-gold-300: #ffd98a;
-  --color-gold-400: #ffc857;
-  --color-gold-500: #f5a524;
+  --color-gold-300: var(--c-gold-300);
+  --color-gold-400: var(--c-gold-400);
+  --color-gold-500: var(--c-gold-500);
 
   --color-token-red: #f0566a;
   --color-token-green: #2bc48d;

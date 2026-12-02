@@ -9,7 +9,7 @@ import { getSettings } from "@/lib/server/settings";
 import { hashPassword, verifyPassword } from "@/lib/server/password";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { deleteAvatar, saveAvatar } from "@/lib/server/avatars";
-import { displayNameError, gameNameError, nextChangeAt, normalizeName, normalizeUsername, passwordError, usernameError, type FieldErrors } from "@/lib/validation";
+import { displayNameError, gameNameError, nextChangeAt, normalizeName, normalizePhone, normalizeUsername, passwordError, phoneError, usernameError, type FieldErrors } from "@/lib/validation";
 
 export type ProfileState = { ok?: boolean; message?: string; error?: string; fieldErrors?: FieldErrors };
 const NOT_ALLOWED: ProfileState = { error: "You are not allowed to do this. Sign in again and retry." };
@@ -123,4 +123,19 @@ export async function signOutEverywhere() {
   const session = await getSession();
   session.destroy();
   redirect("/login?signedout=1");
+}
+
+/** Adds or changes the phone number used for sign-in. The number must be unique across accounts. */
+export async function updatePhone(_previous: ProfileState, formData: FormData): Promise<ProfileState> {
+  const user = await authorize("profile.manage_own");
+  if (!user) return NOT_ALLOWED;
+  const raw = String(formData.get("phone") ?? "").trim();
+  const phone = normalizePhone(raw);
+  if (!phone) return { error: "Please correct the highlighted fields", fieldErrors: { phone: phoneError(raw) ?? "Enter a valid phone number" } };
+  if (!rateLimit(`phone:${user.id}`, 5, 60 * 60 * 1000).allowed) return { error: "Too many changes. Try again later." };
+  const taken = await prisma.user.findFirst({ where: { phone, NOT: { id: user.id } }, select: { id: true } });
+  if (taken) return { error: "Please correct the highlighted fields", fieldErrors: { phone: "This phone number is already used by another account" } };
+  await prisma.user.update({ where: { id: user.id }, data: { phone } });
+  refresh();
+  return { ok: true, message: "Phone number saved. You can now sign in with it." };
 }

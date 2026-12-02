@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CircleCheck, CircleDashed, Flag, Percent, Swords, Trophy } from "lucide-react";
+import { CircleCheck, CircleDashed, Flag, Percent, Plus, Swords, Trophy } from "lucide-react";
 import { requireUser } from "@/lib/server/auth";
 import { prisma } from "@/lib/server/prisma";
 import { listMatchesForPlayer } from "@/lib/server/queries";
@@ -36,6 +36,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {welcome && <Notice tone="success">Welcome to {site.name}! Your account is ready. Next, add your {site.externalGame} name on your profile.</Notice>}
       {user.status === "RESTRICTED" && <Notice tone="warning">Your account is restricted, so you cannot create or join matches right now. Contact support for details.</Notice>}
 
+      <ButtonLink href="/create" size="lg" className="w-full lg:hidden"><Plus aria-hidden className="h-5 w-5" />Create game</ButtonLink>
       <section aria-label="Your statistics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Matches played" value={played} hint="Finalised results only" icon={<Swords aria-hidden className="h-5 w-5" />} />
         <StatCard label="Wins" value={stats?.wins ?? 0} hint={`${stats?.losses ?? 0} losses · ${stats?.draws ?? 0} draws`} icon={<Trophy aria-hidden className="h-5 w-5" />} accent="gold" />
@@ -48,9 +49,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <CardHeader title="Active matches" description="Matches that are waiting, in play or awaiting a result." action={<ButtonLink href="/matches" variant="ghost" size="sm">View all</ButtonLink>} />
           {activeMatches.length === 0
             ? <EmptyState icon={<Swords aria-hidden className="h-6 w-6" />} title="No active matches" description="When you create or join a match it appears here with its match ID and status." />
-            : <div className="grid gap-3 p-4">{activeMatches.map((match) => <MatchCard key={match.code} match={match} href={`/matches/${match.code}`} />)}</div>}
+            : <div className="grid gap-3 p-4">{activeMatches.map((match, index) => <div key={match.code} className={index >= 2 ? "hidden lg:block" : undefined}><MatchCard match={match} href={`/matches/${match.code}`} /></div>)}</div>}
         </Card>
-        <Card>
+        <Card className="hidden lg:block">
           <CardHeader title="Get match-ready" description="Three steps to your first result." />
           <ol className="space-y-1 p-3">
             {steps.map((step) => (

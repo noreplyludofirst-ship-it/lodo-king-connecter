@@ -13,7 +13,7 @@ import { emailLayout, sendMail } from "@/lib/server/mail";
 import { RESET_TOKEN_MINUTES, createPasswordResetToken, findValidResetToken } from "@/lib/server/tokens";
 import { newPlayerCode } from "@/lib/ids";
 import { site } from "@/lib/site";
-import { emailError, normalizeEmail, normalizeName, normalizeUsername, passwordError, registrationErrors, type FieldErrors } from "@/lib/validation";
+import { emailError, normalizeEmail, normalizeName, normalizePhone, normalizeUsername, passwordError, phoneError, registrationErrors, type FieldErrors } from "@/lib/validation";
 
 const clientIp = async () => (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
@@ -22,19 +22,24 @@ export type LoginState = { error?: string; email?: string };
 
 /** Signs a user in with email and password. */
 export async function login(_previous: LoginState, formData: FormData): Promise<LoginState> {
-  const email = normalizeEmail(String(formData.get("email") ?? ""));
+  // The sign-in field takes an email address or a phone number.
+  const typed = String(formData.get("email") ?? "").trim();
+  const isEmail = typed.includes("@");
+  const email = isEmail ? normalizeEmail(typed) : "";
+  const phone = isEmail ? null : normalizePhone(typed);
   const password = String(formData.get("password") ?? "");
-  const next = safeRedirectPath(formData.get("next"));
-  if (emailError(email) || password.length < 1 || password.length > 200) return { error: "Enter your email and password", email };
+  const requested = String(formData.get("next") ?? "").trim();
+  if (!typed || (isEmail && emailError(email)) || (!isEmail && !phone) || password.length < 1 || password.length > 200) return { error: "Enter your email or phone number and password", email: typed };
 
-  const key = `login:${await clientIp()}:${email}`;
+  const identifier = isEmail ? email : phone!;
+  const key = `login:${await clientIp()}:${identifier}`;
   const limit = rateLimit(key, 8, 10 * 60 * 1000);
   if (!limit.allowed) return { error: `Too many attempts. Try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minute(s).`, email };
 
-  const user = await prisma.user.findUnique({ where: { email }, select: { id: true, passwordHash: true, status: true, sessionVersion: true, profile: { select: { userId: true } } } });
+  const user = await prisma.user.findUnique({ where: isEmail ? { email } : { phone: phone! }, select: { id: true, role: true, passwordHash: true, status: true, sessionVersion: true, profile: { select: { userId: true } } } });
   // Always run one hash comparison so the response time does not reveal whether the email exists.
   const valid = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
-  if (!user || !user.profile || !valid) return { error: "Incorrect email or password", email };
+  if (!user || !user.profile || !valid) return { error: isEmail ? "Incorrect email or password" : "Incorrect phone number or password", email: typed };
   if (user.status === "SUSPENDED") return { error: "This account has been suspended. Contact support if you think this is a mistake.", email };
 
   const session = await getSession();
@@ -43,7 +48,9 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
   await session.save();
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   clearRateLimit(key);
-  redirect(next);
+  // A link that asked for a page (for example a match invitation) goes there; otherwise players start on Create game and admins on the admin overview.
+  const landing = user.role === "PLAYER" ? "/create" : "/admin";
+  redirect(requested ? safeRedirectPath(requested, landing) : landing);
 }
 
 export async function logout() {
@@ -54,17 +61,21 @@ export async function logout() {
 
 /* ---------- Registration ---------- */
 
-export type RegisterState = { error?: string; fieldErrors?: FieldErrors; values?: { email: string; username: string; displayName: string } };
+export type RegisterState = { error?: string; fieldErrors?: FieldErrors; values?: { email: string; phone: string; username: string; displayName: string } };
 
 /** Creates a player account (never an admin), signs the new player in and opens their dashboard. */
 export async function register(_previous: RegisterState, formData: FormData): Promise<RegisterState> {
   const values = {
     email: normalizeEmail(String(formData.get("email") ?? "")),
+    phone: String(formData.get("phone") ?? "").trim(),
     username: normalizeUsername(String(formData.get("username") ?? "")),
     displayName: normalizeName(String(formData.get("displayName") ?? "")),
   };
   const password = String(formData.get("password") ?? ""), confirmPassword = String(formData.get("confirmPassword") ?? "");
-  const fieldErrors = registrationErrors({ ...values, password, confirmPassword });
+  const fieldErrors: FieldErrors = registrationErrors({ ...values, password, confirmPassword });
+  const phoneValue = normalizePhone(values.phone);
+  const phoneProblem = phoneError(values.phone);
+  if (phoneProblem) fieldErrors.phone = phoneProblem;
   if (Object.keys(fieldErrors).length) return { error: "Please correct the highlighted fields", fieldErrors, values };
 
   const settings = await getSettings();
@@ -72,7 +83,8 @@ export async function register(_previous: RegisterState, formData: FormData): Pr
   const limit = rateLimit(`register:${await clientIp()}`, 5, 60 * 60 * 1000);
   if (!limit.allowed) return { error: "Too many accounts created from this connection. Please try again later.", values };
 
-  const taken = await prisma.user.findFirst({ where: { OR: [{ email: values.email }, { profile: { username: values.username } }] }, select: { email: true } });
+  const taken = await prisma.user.findFirst({ where: { OR: [{ email: values.email }, { phone: phoneValue! }, { profile: { username: values.username } }] }, select: { email: true, phone: true } });
+  if (taken && taken.phone === phoneValue) return { error: "Please correct the highlighted fields", values, fieldErrors: { phone: "An account with this phone number already exists. Sign in instead." } };
   if (taken) return { error: "Please correct the highlighted fields", values, fieldErrors: taken.email === values.email ? { email: "An account with this email already exists. Sign in instead." } : { username: "This username is taken" } };
 
   const passwordHash = await hashPassword(password);
@@ -81,7 +93,7 @@ export async function register(_previous: RegisterState, formData: FormData): Pr
   for (let attempt = 0; attempt < 5 && !created; attempt++) {
     try {
       created = await prisma.user.create({
-        data: { email: values.email, passwordHash, lastLoginAt: new Date(), profile: { create: { username: values.username, displayName: values.displayName, playerCode: newPlayerCode() } }, statistics: { create: {} } },
+        data: { email: values.email, phone: phoneValue, passwordHash, lastLoginAt: new Date(), profile: { create: { username: values.username, displayName: values.displayName, playerCode: newPlayerCode() } }, statistics: { create: {} } },
         select: { id: true, sessionVersion: true },
       });
     } catch (error) {
@@ -99,7 +111,7 @@ export async function register(_previous: RegisterState, formData: FormData): Pr
   session.sessionVersion = created.sessionVersion;
   await session.save();
   // A new player who arrived from a match invitation goes back to it; everyone else gets the welcome dashboard.
-  redirect(safeRedirectPath(formData.get("next"), "/dashboard?welcome=1"));
+  redirect(safeRedirectPath(formData.get("next"), "/create?welcome=1"));
 }
 
 /* ---------- Password reset ---------- */

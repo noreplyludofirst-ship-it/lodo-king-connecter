@@ -124,3 +124,15 @@ test("ids and dates from the URL are checked before they reach the database", ()
   assert.equal(parseIsoDay("yesterday"), null);
   assert.equal(parseIsoDay(undefined), null);
 });
+
+import { normalizePhone, phoneError } from "../lib/validation.ts";
+test("phone numbers are stored in one international form", () => {
+  assert.equal(normalizePhone("9876543210"), "+919876543210");
+  assert.equal(normalizePhone(" 98765 43210 "), "+919876543210");
+  assert.equal(normalizePhone("+44 20 7946 0958"), "+442079460958");
+  assert.equal(normalizePhone("+919876543210"), "+919876543210");
+  assert.equal(normalizePhone("12345"), null, "too short");
+  assert.equal(normalizePhone("abc1234567"), null, "letters are not allowed");
+  assert.equal(normalizePhone("+1234567890123456"), null, "too long");
+  assert.match(phoneError("nope")!, /valid phone/);
+});

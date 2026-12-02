@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Sora } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
+import { themeScript } from "@/components/ui/theme";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -15,7 +16,10 @@ export const viewport: Viewport = { themeColor: "#07080d", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable} h-full`}>
+    <html lang="en" data-theme="dark" className={`${body.variable} ${display.variable} h-full`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full">
         <ToastProvider>{children}</ToastProvider>
       </body>

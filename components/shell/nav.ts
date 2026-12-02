@@ -3,6 +3,7 @@ export type NavItem = { href: string; label: string; icon: string; primary?: boo
 
 export const PLAYER_NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: "dashboard", primary: true },
+  { href: "/create", label: "Create game", icon: "create", primary: true },
   { href: "/matches", label: "Matches", icon: "matches", primary: true },
   { href: "/history", label: "History", icon: "history", primary: true },
   { href: "/stats", label: "Statistics", icon: "stats" },

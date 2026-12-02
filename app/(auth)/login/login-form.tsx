@@ -23,7 +23,7 @@ export function LoginForm() {
     <form action={action} className="space-y-5">
       {state.error ? <Notice tone="danger">{state.error}</Notice> : params.get("reset") ? <Notice tone="success">Your password has been changed. Sign in with the new password.</Notice> : params.get("signedout") ? <Notice>You have been signed out on all devices.</Notice> : null}
       <input type="hidden" name="next" value={params.get("next") ?? ""} />
-      <Input label="Email" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={state.email ?? ""} placeholder="you@example.com" />
+      <Input label="Email or phone number" name="email" autoComplete="username" required defaultValue={state.email ?? ""} placeholder="you@example.com or 9876543210" />
       <div>
         <Input label="Password" name="password" type="password" autoComplete="current-password" required placeholder="Your password" />
         <p className="mt-2 text-right text-sm"><Link href="/forgot-password" className={authLink}>Forgot password?</Link></p>

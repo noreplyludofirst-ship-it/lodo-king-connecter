@@ -85,3 +85,15 @@ export function parseIsoDay(value: string | undefined): Date | null {
   const date = new Date(`${value}T00:00:00.000Z`);
   return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date;
 }
+
+/**
+ * Turns a typed phone number into international form. Spaces, dashes and brackets are ignored.
+ * A 10-digit number with no country code is treated as an Indian mobile number (+91). Returns null when it cannot be a phone number.
+ */
+export function normalizePhone(value: string): string | null {
+  const compact = value.trim().replace(/[\s\-().]/g, "");
+  if (/^\d{10}$/.test(compact)) return `+91${compact}`;
+  if (/^\+\d{8,15}$/.test(compact)) return compact;
+  return null;
+}
+export const phoneError = (value: string) => (normalizePhone(value) ? null : "Enter a valid phone number, for example 9876543210 or +44 20 7946 0958");
