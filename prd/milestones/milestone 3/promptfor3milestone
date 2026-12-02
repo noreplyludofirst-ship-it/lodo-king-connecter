@@ -1,0 +1,93 @@
+Implement Milestone 3 – Match Creation & Joining System.
+
+## Objective
+Create a functional two-player match creation and joining system.
+
+## Match Creation
+
+Allow an authenticated player to:
+
+- Create a match.
+- Automatically generate a unique Match ID.
+- Become Player 1.
+- View match details.
+- Share the Match ID.
+- Share an invitation link if supported.
+- Cancel a match before starting according to the configured rules.
+
+## Match Joining
+
+Allow an authenticated player to:
+
+- Join a match using its Match ID.
+- Join a match from an invitation link.
+- Join only available matches.
+- Join as Player 2.
+- View match information before joining.
+- Receive appropriate errors if a match is full, completed, cancelled or unavailable.
+
+## Match Rules
+
+- Maximum two players per match.
+- Exactly two player slots.
+- Prevent the same user from occupying both slots.
+- Prevent duplicate joining.
+- Prevent unauthorized joining.
+- Prevent joining completed matches.
+- Prevent joining cancelled matches.
+- Validate all match actions server-side.
+- Ensure Match IDs are unique.
+
+## Match Status
+
+Implement appropriate statuses:
+
+- Created.
+- Waiting for Players.
+- Ready.
+- Starting.
+- In Progress.
+- Awaiting Result.
+- Cancelled.
+
+## Match Lobby
+
+Create a match lobby displaying:
+
+- Match ID.
+- Player 1 details.
+- Player 2 details.
+- Player status.
+- Match status.
+- Match instructions.
+- Match rules.
+- Match price if enabled.
+- Cancel option if permitted.
+
+## UI
+
+- Create Match button.
+- Join Match button.
+- Match ID input.
+- Match cards.
+- Waiting state.
+- Full match state.
+- Match lobby.
+- Copy Match ID functionality.
+- Responsive UI.
+- Proper error and loading states.
+
+## Database
+
+Integrate match creation and joining with the real database.
+
+Ensure proper relationships, validations and authorization.
+
+## Development Rules
+
+- Use the existing architecture.
+- Do not use dummy match records.
+- Do not break Milestones 1 and 2.
+- Test creating matches, joining matches, full matches, duplicate joins and invalid Match IDs.
+
+Implement Milestone 3 only. Do not begin Milestone 4.

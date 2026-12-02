@@ -1,0 +1,140 @@
+Implement Milestone 10 – Pricing, Transactions, Notifications, Testing & Deployment.
+
+## Objective
+Complete the platform by implementing configurable pricing foundations, transaction records if legally approved, notifications, final optimization, security checks and production deployment.
+
+## Pricing System
+
+Implement configurable pricing settings:
+
+- Match price.
+- Pricing display.
+- Match rules.
+- Cancellation rules.
+- Refund rules.
+- Match fee settings.
+
+Real-money entry fees, prize distribution and payouts must remain disabled until applicable legal, gaming, age and payment-provider requirements are reviewed and confirmed.
+
+## Transaction System
+
+If payment functionality is legally approved:
+
+- Payment status.
+- Transaction records.
+- Payment confirmation.
+- Failed payment handling.
+- Duplicate transaction prevention.
+- Refund handling.
+- Transaction history.
+- Admin transaction management.
+- Secure server-side payment validation.
+
+Never fake payment success.
+
+## Notifications
+
+Implement in-app notifications for:
+
+- Match creation.
+- Match joining.
+- Match starting.
+- Result submission.
+- Result verification.
+- Disputes.
+- Dispute resolution.
+- Match cancellation.
+
+Features:
+
+- Notification list.
+- Read/unread status.
+- Mark as read.
+- Notification timestamp.
+- Notification links.
+- Appropriate notification permissions.
+
+## UI/UX Optimization
+
+- Responsive design improvements.
+- Mobile testing.
+- Tablet testing.
+- Desktop testing.
+- Loading states.
+- Error states.
+- Empty states.
+- UI consistency.
+- Accessibility improvements.
+- Performance optimization.
+
+## Security
+
+Review:
+
+- Authentication.
+- Role-based access control.
+- Database permissions.
+- File storage security.
+- Upload validation.
+- Match permissions.
+- Result submission permissions.
+- Dispute permissions.
+- Admin permissions.
+- Payment security if enabled.
+- Audit logging.
+- Rate limiting.
+- Unauthorized access prevention.
+
+## Testing
+
+Test the complete platform workflow:
+
+1. Registration.
+2. Login.
+3. Profile updates.
+4. External Ludo King username.
+5. Match creation.
+6. Match joining.
+7. Two-player limit.
+8. Match lobby.
+9. Readiness.
+10. Countdown.
+11. Match start.
+12. Result submission.
+13. Screenshot upload.
+14. Video upload if supported.
+15. Result verification.
+16. Opponent dispute.
+17. Admin review.
+18. Match history.
+19. Statistics.
+20. Player management.
+21. Notifications.
+22. Pricing configuration.
+23. Payment functionality only if activated and compliant.
+24. Mobile responsiveness.
+25. Security validation.
+
+## Deployment
+
+- Prepare production configuration.
+- Validate environment variables.
+- Validate database configuration.
+- Validate storage configuration.
+- Run production build.
+- Fix build errors.
+- Deploy to the configured production environment.
+- Verify deployment.
+- Test critical production workflows.
+- Provide deployment summary.
+
+## Development Rules
+
+- Use the existing architecture.
+- Do not unnecessarily rewrite the project.
+- Do not break existing features.
+- Do not claim untested functionality works.
+- Fix critical errors before reporting completion.
+- Report any incomplete functionality honestly.
+
+Implement Milestone 10 only and complete the final project review.

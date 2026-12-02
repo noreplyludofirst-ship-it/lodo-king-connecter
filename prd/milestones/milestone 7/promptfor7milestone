@@ -1,0 +1,90 @@
+Implement Milestone 7 – Match History & Player Statistics.
+
+## Objective
+Implement a complete player match history and statistics dashboard using actual database records.
+
+## Match History
+
+Create a match history page displaying:
+
+- Match ID.
+- Date.
+- Opponent.
+- Opponent username.
+- Submitted winner.
+- Final result.
+- Match status.
+- Verification status.
+- Dispute status.
+- Match price if enabled.
+- Submission timestamp.
+
+## Match Detail Page
+
+Allow players to view:
+
+- Match details.
+- Match ID.
+- Both players.
+- External Ludo King usernames.
+- Match status.
+- Submitted result.
+- Final result.
+- Evidence where authorized.
+- Verification information.
+- Dispute information.
+- Match timeline.
+
+## Player Statistics
+
+Display:
+
+- Total matches played.
+- Wins.
+- Losses.
+- Draws.
+- Win rate.
+- Pending matches.
+- Disputed matches.
+- Recent matches.
+- Performance summary.
+
+## Statistics Rules
+
+- Only finalized results should affect official statistics.
+- Do not count disputed results as finalized wins/losses while they are held for review.
+- Prevent duplicate statistical calculations.
+- Ensure statistics are calculated from reliable database records.
+- Maintain accurate statistics when results are updated by admins.
+
+## Leaderboard Foundation
+
+Prepare leaderboard functionality:
+
+- Ranking.
+- Total wins.
+- Matches played.
+- Win rate.
+- Ranking period.
+
+Do not create fake rankings.
+
+## UI
+
+- Modern statistics dashboard.
+- Match history table or cards.
+- Match detail view.
+- Filters.
+- Search.
+- Pagination where needed.
+- Responsive UI.
+- Loading and empty states.
+
+## Development Rules
+
+- Use real database records.
+- Use existing architecture.
+- Do not break Milestones 1–6.
+- Test statistics calculations and match history.
+
+Implement Milestone 7 only. Do not begin Milestone 8.

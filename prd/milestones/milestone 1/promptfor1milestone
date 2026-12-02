@@ -1,0 +1,51 @@
+Implement Milestone 1 – Foundation, UI & Database Setup for my Ludo King Match Management Platform.
+
+## Objective
+Establish the complete project foundation, architecture, database structure, design system, application layout and initial dashboard UI.
+
+## Requirements
+
+1. Inspect the entire existing project before making changes.
+2. Understand the current technology stack, architecture, routing, database and authentication.
+3. Do not unnecessarily rewrite the project.
+4. Create a professional and modern gaming platform UI.
+5. Create responsive layouts for mobile, tablet and desktop.
+6. Establish reusable UI components.
+7. Establish a consistent design system, typography, spacing, colors and buttons.
+8. Implement application navigation and routing.
+9. Create the initial dashboard layout.
+10. Create placeholder sections/layouts for matches, profile, history, leaderboard and notifications.
+11. Design the initial database schema for users, player profiles, matches, match players, match results, evidence, disputes, statistics, notifications, transactions and settings.
+12. Implement the database schema only where appropriate for the existing project.
+13. Set up proper database relationships, indexes and constraints.
+14. Establish authentication and role-based access foundations without unnecessarily duplicating existing authentication.
+15. Create the foundation for player and admin layouts.
+16. Create reusable loading, empty and error states.
+17. Ensure the project builds successfully.
+
+## UI Requirements
+
+- Modern gaming dashboard.
+- Clean and premium design.
+- Mobile-first responsive layout.
+- Sidebar or mobile navigation.
+- Dashboard cards.
+- Match cards.
+- Reusable tables.
+- Reusable dialogs.
+- Toast notifications.
+- Proper loading states.
+- Consistent visual styling.
+
+## Development Rules
+
+- Use the existing technology stack.
+- Do not introduce unnecessary dependencies.
+- Do not use fake backend functionality.
+- Do not break existing features.
+- Use reusable components.
+- Follow the existing project architecture.
+- Test the implementation.
+- Fix errors before reporting.
+
+Implement Milestone 1 only. Do not begin Milestone 2.

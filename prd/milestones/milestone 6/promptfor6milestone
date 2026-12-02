@@ -1,0 +1,94 @@
+Implement Milestone 6 – Result Verification & Dispute System.
+
+## Objective
+Implement result verification, OCR-assisted evidence analysis, opponent dispute reporting and admin review workflows.
+
+The opponent must not be required to confirm a result for normal completion.
+
+## Verification System
+
+Implement:
+
+- OCR-assisted text detection.
+- Player name detection.
+- External Ludo King username matching.
+- Winner name detection where possible.
+- Evidence quality checks.
+- Missing name detection.
+- Mismatched identity detection.
+- Invalid evidence detection.
+- Suspicious submission flags.
+- Verification status.
+
+## Verification Rules
+
+- Use OCR only as an assistance tool.
+- Do not assume screenshots are genuine.
+- Do not claim AI can guarantee image authenticity.
+- Unclear evidence should be sent to manual review.
+- Suspicious evidence should be flagged.
+- Store verification information.
+- Maintain audit logs.
+- Allow authorized admins to review and override verification decisions.
+
+## Opponent Dispute System
+
+Allow the opponent to report an incorrect result.
+
+Dispute reasons:
+
+- Wrong winner.
+- Incorrect evidence.
+- Fake evidence.
+- Incomplete match.
+- Player identity mismatch.
+- Other.
+
+Implement:
+
+- Dispute submission.
+- Dispute explanation.
+- Optional evidence upload.
+- Dispute deadline.
+- Dispute status.
+- Admin notification.
+- Dispute history.
+- Duplicate active dispute prevention.
+
+## Dispute Status
+
+- Submitted.
+- Under Review.
+- Additional Evidence Requested.
+- Resolved.
+- Rejected.
+
+## Admin Review
+
+Create the foundation for admin review:
+
+- View submitted result.
+- View evidence.
+- View verification information.
+- View dispute details.
+- View player details.
+- Approve or reject results.
+- Request additional evidence.
+- Record admin notes.
+- Resolve disputes.
+- Maintain audit trail.
+
+## Match Status Integration
+
+Integrate verification and disputes with existing match statuses.
+
+Ensure disputed results follow the configured result-hold policy, particularly before any payment or prize-related action.
+
+## Development Rules
+
+- Use the existing architecture.
+- Implement real functionality.
+- Do not break Milestones 1–5.
+- Test verification, disputes, review workflows and permissions.
+
+Implement Milestone 6 only. Do not begin Milestone 7.

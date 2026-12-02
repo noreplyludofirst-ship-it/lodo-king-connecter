@@ -1,0 +1,937 @@
+# PRD – Ludo King Match Management Platform
+
+## Project Overview
+
+Build a modern, responsive, secure and user-friendly 2-player Ludo King match management platform.
+
+Players will use our platform to create or join matches, register their player names, manage match details, and play their actual game externally inside Ludo King. After completing the game, one player submits the result with screenshot or video evidence. Our platform manages result verification, disputes, match history, player statistics and admin management.
+
+Our platform is NOT a replica of Ludo King. Players will play the actual game inside the external Ludo King application. Our platform will manage the competition and match records.
+
+---
+
+# 1. Main Objectives
+
+- Allow users to register and log in.
+- Allow players to create and join 2-player matches.
+- Allow players to enter their external Ludo King names.
+- Generate unique match IDs.
+- Manage match status.
+- Provide match instructions.
+- Allow players to play externally on Ludo King.
+- Allow one player to submit match results.
+- Allow screenshot and video evidence uploads.
+- Implement result verification.
+- Implement an opponent dispute system.
+- Provide admin result review.
+- Maintain player match history.
+- Maintain player statistics.
+- Create a comprehensive admin panel.
+- Support configurable pricing functionality where legally permitted.
+- Provide responsive UI for mobile, tablet and desktop.
+
+---
+
+# 2. User Roles
+
+## Guest
+- View landing page.
+- View public information.
+- View game rules.
+- Register.
+- Login.
+
+## Registered Player
+- Manage profile.
+- Set external Ludo King username.
+- Create matches.
+- Join matches.
+- View match lobby.
+- Submit results.
+- Upload evidence.
+- Report incorrect results.
+- View match history.
+- View statistics.
+- View notifications.
+
+## Admin
+- Manage players.
+- Manage matches.
+- Review evidence.
+- Resolve disputes.
+- Manage match rules.
+- Manage platform settings.
+- View reports.
+- Manage pricing settings if enabled.
+
+## Super Admin
+- Full platform access.
+- Manage administrators.
+- Manage permissions.
+- Manage global settings.
+- Manage security and audit logs.
+
+---
+
+# 3. Authentication & Player Management
+
+Implement a complete authentication system.
+
+Features:
+
+- User registration.
+- Login.
+- Logout.
+- Password reset.
+- Profile management.
+- Unique username.
+- Display name.
+- External Ludo King name.
+- Player ID.
+- Profile image optional.
+- Account status.
+- Basic account security.
+- Protected routes.
+- Role-based permissions.
+
+Players should be able to update their external Ludo King username from their profile.
+
+---
+
+# 4. Match Creation & Joining System
+
+Implement a complete two-player match system.
+
+## Create Match
+
+A player should be able to:
+
+- Create a new match.
+- Generate a unique match ID.
+- Become Player 1.
+- View match details.
+- Wait for Player 2.
+- Share the match ID or invitation link.
+- Cancel a match before starting according to configured rules.
+
+## Join Match
+
+A player should be able to:
+
+- Enter a match ID.
+- Find an available match.
+- Join as Player 2.
+- View both players' details.
+- Join only matches that are available.
+- Receive appropriate errors if the match is full, cancelled or unavailable.
+
+## Match Rules
+
+- Each match contains exactly two player slots.
+- Prevent the same player from joining twice.
+- Prevent duplicate joining.
+- Prevent joining a completed match.
+- Prevent unauthorized access.
+- Ensure proper server-side validation.
+- Maintain a unique match ID.
+- Maintain match creation and joining timestamps.
+
+---
+
+# 5. Match Lobby
+
+Create a modern match lobby.
+
+Display:
+
+- Match ID.
+- Player 1 name.
+- Player 2 name.
+- Player profiles.
+- Player status.
+- External Ludo King usernames.
+- Match instructions.
+- Match rules.
+- Match price if enabled.
+- Match status.
+- Ready status.
+- Countdown.
+- Start status.
+
+The lobby must be responsive and easy to use.
+
+---
+
+# 6. External Ludo King Gameplay
+
+Players will play their actual match inside the external Ludo King application.
+
+Our platform must:
+
+- Display clear instructions for playing on Ludo King.
+- Display both registered platform players.
+- Display external Ludo King usernames.
+- Display the match ID.
+- Display relevant match instructions.
+- Provide copy functionality for usernames and match information.
+- Provide a clear transition from match lobby to external gameplay instructions.
+- Allow players to return to our platform after gameplay.
+- Display match completion instructions.
+
+Do not attempt to access undocumented Ludo King APIs or claim direct access to Ludo King gameplay data.
+
+---
+
+# 7. Match Status System
+
+Implement the following statuses:
+
+- Created.
+- Waiting for Players.
+- Ready.
+- Starting.
+- In Progress.
+- Awaiting Result.
+- Awaiting Verification.
+- Verified.
+- Disputed.
+- Under Admin Review.
+- Completed.
+- Cancelled.
+
+Implement proper status transitions and prevent unauthorized status modifications.
+
+---
+
+# 8. Result Submission System
+
+Only one player needs to submit the result initially. Do not require both players to confirm the result for normal completion.
+
+## Submission Fields
+
+- Match ID.
+- Submitted winner name.
+- Result declaration.
+- Screenshot evidence.
+- Optional video evidence.
+- Submission timestamp.
+
+## Features
+
+- Upload screenshot.
+- Upload optional video.
+- Preview evidence.
+- Validate file type.
+- Validate file size.
+- Associate evidence with a match.
+- Store evidence securely.
+- Prevent duplicate submissions.
+- Validate submission deadline.
+- Display submission status.
+- Notify opponent.
+- Maintain submission history.
+
+The result submission should be simple and easy for players.
+
+---
+
+# 9. Result Verification System
+
+Implement a verification system to help determine whether the submitted result is valid.
+
+## Verification Features
+
+- OCR-assisted text detection.
+- Player name matching.
+- External Ludo King name matching.
+- Match evidence inspection.
+- Evidence quality checks.
+- Detection of missing names.
+- Detection of unclear screenshots.
+- Detection of mismatched player identities.
+- Detection of invalid evidence formats.
+- Suspicious submission flags.
+- Verification status.
+
+## Verification Logic
+
+- If evidence appears valid and satisfies configured verification rules, allow the result to be finalized according to the platform's verification policy.
+- If evidence is unclear, mismatched or suspicious, place the match into manual review.
+- Do not rely solely on AI or OCR to guarantee that an image is authentic.
+- Store verification details.
+- Maintain audit logs.
+- Allow admins to override verification decisions with logged reasons.
+
+---
+
+# 10. Opponent Dispute System
+
+The opponent does not need to confirm the result for normal match completion.
+
+However, the opponent must be able to report an incorrect result.
+
+## Dispute Options
+
+- Wrong winner.
+- Incorrect screenshot.
+- Fake evidence.
+- Incomplete match.
+- Player identity mismatch.
+- Other.
+
+## Dispute Features
+
+- Submit dispute.
+- Select dispute reason.
+- Add explanation.
+- Upload additional evidence.
+- Set dispute deadline.
+- Notify admin.
+- Track dispute status.
+- View dispute resolution.
+- Prevent duplicate active disputes.
+- Maintain dispute history.
+
+## Dispute Status
+
+- Submitted.
+- Under Review.
+- Additional Evidence Requested.
+- Resolved.
+- Rejected.
+
+If a result is disputed, the platform must follow its configured review and result-hold policy, particularly before any payment or prize-related action.
+
+---
+
+# 11. Match History
+
+Create a complete match history section.
+
+Display:
+
+- Match ID.
+- Date.
+- Opponent.
+- Submitted winner.
+- Final result.
+- Match status.
+- Verification status.
+- Dispute status.
+- Match price if applicable.
+- Submission date.
+- Match details.
+
+Allow players to view individual match details.
+
+---
+
+# 12. Player Statistics
+
+Implement a player statistics dashboard.
+
+Display:
+
+- Total matches played.
+- Total wins.
+- Total losses.
+- Draws.
+- Win percentage.
+- Recent matches.
+- Pending matches.
+- Disputed matches.
+- Match history.
+- Ranking if enabled.
+
+Statistics must be calculated using finalized match results only.
+
+Prevent duplicate or unauthorized statistical updates.
+
+---
+
+# 13. Leaderboard
+
+Implement an optional leaderboard.
+
+Features:
+
+- Player rankings.
+- Total wins.
+- Matches played.
+- Win rate.
+- Ranking filters.
+- Search players.
+- Ranking period filters.
+- Weekly rankings.
+- Monthly rankings.
+- All-time rankings.
+
+Only finalized match results should affect leaderboard data.
+
+---
+
+# 14. Pricing & Payment System
+
+Create configurable pricing functionality.
+
+Real-money match fees, prize distribution and payout functionality must remain disabled until the operator confirms applicable laws, age restrictions, gaming compliance and payment-provider requirements.
+
+## Pricing Features
+
+- Configurable match price.
+- Price display in match lobby.
+- Pricing rules.
+- Match fee settings.
+- Transaction records.
+- Payment status.
+- Refund rules.
+- Cancellation rules.
+- Transaction history.
+- Admin payment management.
+
+## Payment Security
+
+- Never deduct money without explicit user confirmation.
+- Prevent duplicate transactions.
+- Maintain transaction logs.
+- Validate payment status server-side.
+- Protect payment-related endpoints.
+- Handle failed payments.
+- Handle cancellations.
+- Handle refunds according to configured rules.
+- Never display fake payment success.
+
+Do not advertise guaranteed earnings, winnings or income.
+
+---
+
+# 15. Notifications
+
+Implement in-app notifications.
+
+Notifications should include:
+
+- Match created.
+- Match joined.
+- Match ready.
+- Match starting.
+- Result submitted.
+- Result verification completed.
+- Match disputed.
+- Dispute resolved.
+- Match cancelled.
+- Account notifications.
+
+Provide:
+
+- Notification list.
+- Read/unread status.
+- Mark as read.
+- Notification timestamp.
+- Notification links.
+
+Email notifications can be implemented optionally.
+
+---
+
+# 16. Admin Dashboard
+
+Create a professional admin dashboard.
+
+## Dashboard Overview
+
+Display:
+
+- Total registered players.
+- Active players.
+- Total matches.
+- Active matches.
+- Completed matches.
+- Cancelled matches.
+- Disputed matches.
+- Pending reviews.
+- Recent matches.
+- Recent players.
+- Platform activity.
+
+Financial metrics should be available only if compliant payment functionality is activated.
+
+## Player Management
+
+- View players.
+- Search players.
+- Filter players.
+- View player profiles.
+- View player statistics.
+- View match history.
+- Suspend accounts.
+- Restrict accounts.
+- Reactivate accounts.
+- Review suspicious behavior.
+
+## Match Management
+
+- View all matches.
+- Search by match ID.
+- Filter by match status.
+- Filter by date.
+- View match details.
+- View players.
+- View submitted results.
+- View evidence.
+- Cancel matches.
+- Review disputed matches.
+- Manage match statuses with proper authorization.
+
+## Evidence Review
+
+- View screenshot.
+- View video evidence where supported.
+- View OCR results.
+- View player names.
+- View match information.
+- View dispute details.
+- Approve results.
+- Reject results.
+- Request additional evidence.
+- Record admin notes.
+
+## Dispute Management
+
+- View disputes.
+- Search disputes.
+- Filter disputes.
+- Review submitted evidence.
+- View player information.
+- Resolve disputes.
+- Reject disputes.
+- Request additional evidence.
+- Record final decisions.
+- Maintain dispute logs.
+
+---
+
+# 17. Platform Settings
+
+Create a settings module for admins.
+
+Settings:
+
+- Match rules.
+- Match duration.
+- Result submission deadline.
+- Dispute deadline.
+- Match cancellation rules.
+- Match limits.
+- Pricing settings.
+- Platform maintenance mode.
+- Notification settings.
+- Leaderboard settings.
+- Verification settings.
+- File upload settings.
+
+Changes must be authorized and logged.
+
+---
+
+# 18. Security & Anti-Fraud
+
+Implement security and fraud prevention.
+
+- Server-side validation.
+- Role-based access control.
+- Protected admin routes.
+- Secure authentication.
+- Rate limiting.
+- Secure file uploads.
+- File type validation.
+- File size validation.
+- Duplicate submission prevention.
+- Unauthorized result modification prevention.
+- Match access protection.
+- Audit logs.
+- Suspicious activity monitoring.
+- Payment security if enabled.
+- Secure storage.
+- Appropriate database permissions.
+- Protection against common web vulnerabilities.
+
+---
+
+# 19. UI/UX Requirements
+
+Build a modern, professional gaming platform UI.
+
+## Design Requirements
+
+- Modern gaming dashboard.
+- Clean layout.
+- Responsive mobile-first design.
+- Desktop support.
+- Tablet support.
+- Attractive player cards.
+- Match cards.
+- Match lobby.
+- Match status indicators.
+- Score and result UI.
+- Upload UI.
+- Evidence preview.
+- Dispute UI.
+- Notifications.
+- Admin tables.
+- Admin dashboard cards.
+- Loading states.
+- Error states.
+- Empty states.
+- Confirmation dialogs.
+- Toast notifications.
+- Smooth animations.
+- Proper accessibility.
+- Consistent typography.
+- Consistent spacing.
+- Consistent design system.
+
+Avoid cluttered layouts and unnecessary animations.
+
+---
+
+# 20. Database Structure
+
+Design a scalable relational database.
+
+Suggested tables:
+
+## users
+Authentication and account information.
+
+## player_profiles
+Player display name, external Ludo King username, player ID and profile data.
+
+## matches
+Unique match ID, match status, rules, creation date and match details.
+
+## match_players
+Player assignments, player slots and match participation.
+
+## match_results
+Submitted results, finalized result, verification status and timestamps.
+
+## match_evidence
+Evidence files, storage references, file metadata and submission details.
+
+## match_disputes
+Dispute details, dispute reasons, evidence and dispute resolution.
+
+## match_audit_logs
+Match status changes, submissions, verification actions and history.
+
+## player_statistics
+Player performance and statistics.
+
+## notifications
+Notification content, status and timestamps.
+
+## transactions
+Payment and transaction records if payment functionality is enabled.
+
+## platform_settings
+Match rules, pricing, deadlines and configuration.
+
+## admin_actions
+Admin activity, actions, decisions and audit information.
+
+Define proper:
+
+- Primary keys.
+- Foreign keys.
+- Indexes.
+- Constraints.
+- Row-level security.
+- Relationships.
+- Validation rules.
+
+---
+
+# 21. Technology Stack
+
+Use the existing project stack and architecture if already established.
+
+For a new project, preferred stack:
+
+- Frontend: Next.js + React.
+- Styling: Tailwind CSS.
+- Backend: Next.js server-side functions/API.
+- Database: Supabase PostgreSQL.
+- Authentication: Supabase Auth.
+- Storage: Supabase Storage.
+- Realtime: Supabase Realtime where useful.
+- OCR: Optional OCR service.
+- Deployment: Vercel.
+- Version control: Git and GitHub.
+
+Do not introduce unnecessary dependencies.
+
+---
+
+# 22. Development Milestones
+
+## Milestone 1 – Foundation, UI & Database Setup
+
+- Project structure.
+- Architecture review.
+- UI design system.
+- Responsive layout.
+- Database schema design.
+- Authentication foundation.
+- Roles and permissions foundation.
+- Navigation and routing.
+- Dashboard layouts.
+- Deployment foundation.
+
+## Milestone 2 – Authentication & Player Profile Management
+
+- Registration.
+- Login.
+- Logout.
+- Password recovery.
+- Profile editing.
+- Player username.
+- External Ludo King name.
+- Player ID.
+- Account validation.
+- Account security.
+
+## Milestone 3 – Match Creation & Joining System
+
+- Create match.
+- Join match.
+- Unique match ID.
+- Two-player limit.
+- Player slots.
+- Match invitation.
+- Match lobby.
+- Waiting status.
+- Cancellation rules.
+- Duplicate joining prevention.
+
+## Milestone 4 – Match Lobby & External Gameplay Management
+
+- Lobby UI.
+- Both player names.
+- Ludo King usernames.
+- Match ID display.
+- Instructions.
+- Ready state.
+- Countdown.
+- Match status.
+- Match start.
+- External gameplay instructions.
+- Responsive UI.
+
+## Milestone 5 – Result Submission & Evidence Upload
+
+- Winner declaration.
+- Screenshot upload.
+- Optional video upload.
+- File validation.
+- Evidence preview.
+- Match ID association.
+- Submission timestamps.
+- Submission deadline.
+- Duplicate submission prevention.
+- Pending verification status.
+
+## Milestone 6 – Result Verification & Dispute System
+
+- OCR-assisted detection.
+- Player name matching.
+- Evidence checks.
+- Verification status.
+- Suspicious evidence flags.
+- Opponent result reporting.
+- Dispute reasons.
+- Dispute deadline.
+- Admin review.
+- Dispute resolution.
+- Audit trail.
+
+## Milestone 7 – Match History & Player Statistics
+
+- Match history.
+- Completed match records.
+- Wins and losses.
+- Draw records.
+- Win percentage.
+- Match details.
+- Opponent details.
+- Verification status.
+- Dispute history.
+- Player statistics dashboard.
+- Ranking foundation.
+
+## Milestone 8 – Admin Dashboard & Player Management
+
+- Admin dashboard.
+- Match statistics.
+- Player statistics.
+- Active match monitoring.
+- Player search.
+- Player filters.
+- Player account management.
+- Account suspension.
+- Account restrictions.
+- Player match history.
+- Admin access control.
+
+## Milestone 9 – Admin Match, Proof & Dispute Management
+
+- Match management.
+- Match search.
+- Match filters.
+- Match details.
+- Screenshot and video review.
+- OCR analysis.
+- Result approval.
+- Result rejection.
+- Dispute management.
+- Request additional evidence.
+- Match cancellation.
+- Admin notes.
+- Resolution history.
+- Audit logging.
+
+## Milestone 10 – Pricing, Transactions & Match Rules
+
+- Configurable match pricing.
+- Entry fee display.
+- Transaction records.
+- Payment integration if legally approved.
+- Payment status.
+- Refund rules.
+- Cancellation rules.
+- Match pricing configuration.
+- Admin transaction management.
+- Payment security.
+
+Real-money features must remain disabled until legal and provider compliance is confirmed.
+
+## Milestone 11 – Notifications, UX & Platform Optimization
+
+- In-app notifications.
+- Match notifications.
+- Result notifications.
+- Dispute notifications.
+- Match status notifications.
+- Responsive improvements.
+- Loading states.
+- Error states.
+- Empty states.
+- UI animations.
+- Performance optimization.
+- UX improvements.
+
+## Milestone 12 – Testing, Security & Deployment
+
+- Complete workflow testing.
+- Registration testing.
+- Login testing.
+- Match creation testing.
+- Match joining testing.
+- Result submission testing.
+- Evidence upload testing.
+- Verification testing.
+- Dispute testing.
+- Admin testing.
+- Responsive testing.
+- Security review.
+- Database validation.
+- Bug fixes.
+- Production deployment.
+- Documentation.
+
+---
+
+# 23. Acceptance Criteria
+
+The project is complete when:
+
+- Players can register and log in.
+- Players can manage profiles.
+- Players can set external Ludo King names.
+- Players can create matches.
+- Players can join matches.
+- Matches have unique IDs.
+- Each match contains two players.
+- Players can play externally on Ludo King.
+- One player can submit a result.
+- Both-player confirmation is not required for normal completion.
+- Evidence uploads work.
+- Verification rules work.
+- Uncertain results can be reviewed.
+- Opponents can report incorrect results.
+- Admins can resolve disputes.
+- Match history is maintained.
+- Player statistics work.
+- Admin dashboard is functional.
+- Notifications work.
+- Pricing settings are configurable.
+- Real-money functionality remains compliance-gated.
+- UI is responsive.
+- Security and validation are implemented.
+- Production deployment is completed.
+- No existing functionality is unnecessarily broken.
+
+---
+
+# 24. Instructions for Claude Code
+
+Before starting development:
+
+1. Inspect the entire existing project.
+2. Understand the existing architecture.
+3. Identify the frontend, backend, database and authentication system.
+4. Review existing components and UI.
+5. Review existing database schema.
+6. Identify reusable components.
+7. Identify existing functionality that must be preserved.
+8. Prepare a detailed implementation plan for the current milestone.
+
+Development rules:
+
+- Follow the existing project architecture.
+- Do not unnecessarily rewrite the entire application.
+- Do not replace existing functionality.
+- Do not use dummy data for features requiring real backend data.
+- Implement real database functionality.
+- Implement server-side validation.
+- Implement proper permissions.
+- Use reusable components.
+- Avoid unnecessary dependencies.
+- Maintain responsive design.
+- Test the implemented features.
+- Fix errors before reporting completion.
+- Do not claim a feature is completed unless it has been implemented and tested.
+- Do not silently break existing functionality.
+
+## Milestone Workflow
+
+Implement one milestone at a time.
+
+For each milestone:
+
+1. Review the requirements.
+2. Inspect the existing code.
+3. Plan the implementation.
+4. Implement the required features.
+5. Integrate with the existing project.
+6. Test the functionality.
+7. Fix errors.
+8. Verify existing functionality.
+9. Provide a summary of completed work.
+10. Report any limitations or incomplete work honestly.
+
+Do not implement all 12 milestones simultaneously.
+
+Start with Milestone 1 only unless I explicitly instruct you to continue to the next milestone.
+
+# END OF PRD

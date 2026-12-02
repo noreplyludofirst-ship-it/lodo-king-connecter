@@ -1,0 +1,143 @@
+Implement Milestone 11 – Notifications, UX & Platform Optimization for my Ludo King Match Management Platform.
+
+## Objective
+Implement a complete in-app notification system and optimize the overall user experience, UI consistency, responsiveness and performance of the existing platform.
+
+## 1. In-App Notifications
+
+Implement a functional notification system for registered users.
+
+Notifications should be generated for:
+
+- Match created.
+- Match joined.
+- Match starting.
+- Result submitted.
+- Result verification completed.
+- Match disputed.
+- Dispute resolved.
+- Match cancelled.
+- Account-related notifications.
+
+## 2. Notification Features
+
+- Notification list.
+- Read and unread status.
+- Mark notification as read.
+- Mark all as read.
+- Notification timestamps.
+- Notification links to relevant matches or pages.
+- Notification badge with unread count.
+- Notification dropdown.
+- Dedicated notification page.
+- Notification filtering if appropriate.
+- Proper notification permissions.
+- Real database integration.
+
+## 3. Match Notification Integration
+
+Integrate notifications with existing match workflows.
+
+- Notify Player 1 when Player 2 joins.
+- Notify players when the match starts.
+- Notify the opponent when a result is submitted.
+- Notify players when the result is finalized.
+- Notify players when a dispute is submitted.
+- Notify players when a dispute is resolved.
+- Notify players when a match is cancelled.
+
+Ensure notifications are generated only when appropriate and prevent duplicate notifications.
+
+## 4. UI/UX Optimization
+
+Review and improve the complete platform UI.
+
+- Dashboard UI.
+- Match cards.
+- Match lobby.
+- Player profile.
+- Match history.
+- Result submission.
+- Evidence upload.
+- Dispute pages.
+- Statistics.
+- Leaderboard.
+- Admin dashboard.
+- Admin tables.
+- Notifications.
+- Mobile navigation.
+
+## 5. Responsive Design
+
+Ensure the platform works properly on:
+
+- Mobile phones.
+- Tablets.
+- Desktop screens.
+
+Fix:
+
+- Layout overflow.
+- Broken spacing.
+- Unresponsive components.
+- Table overflow.
+- Navigation issues.
+- Form layout issues.
+- Modal responsiveness.
+- Mobile interaction problems.
+
+## 6. UI States
+
+Implement or improve:
+
+- Loading states.
+- Skeleton loading where appropriate.
+- Empty states.
+- Error states.
+- Success states.
+- Disabled states.
+- Confirmation dialogs.
+- Toast notifications.
+- Upload progress.
+- Retry functionality where appropriate.
+
+## 7. Performance Optimization
+
+- Optimize unnecessary renders.
+- Optimize database queries.
+- Optimize component rendering.
+- Optimize image loading.
+- Improve page performance.
+- Avoid unnecessary dependencies.
+- Improve loading performance.
+- Review realtime subscriptions if used.
+- Prevent memory leaks from subscriptions.
+
+## 8. Design Consistency
+
+Ensure:
+
+- Consistent typography.
+- Consistent colors.
+- Consistent spacing.
+- Consistent buttons.
+- Consistent cards.
+- Consistent form controls.
+- Consistent dialogs.
+- Consistent status indicators.
+- Consistent responsive behavior.
+
+## 9. Development Rules
+
+- Inspect the entire existing project before modifying it.
+- Use the existing architecture.
+- Do not unnecessarily rewrite the project.
+- Do not break Milestones 1–10.
+- Use real database functionality.
+- Do not create fake notifications.
+- Ensure notification permissions are properly enforced.
+- Test notification workflows.
+- Test responsive UI.
+- Fix errors before reporting completion.
+
+Implement Milestone 11 only. Do not begin Milestone 12.

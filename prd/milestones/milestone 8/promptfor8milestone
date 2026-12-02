@@ -1,0 +1,80 @@
+Implement Milestone 8 – Admin Dashboard & Player Management.
+
+## Objective
+Create a professional admin dashboard with platform overview and player management functionality.
+
+## Admin Dashboard
+
+Display actual platform statistics:
+
+- Total registered players.
+- Active players.
+- Total matches.
+- Active matches.
+- Completed matches.
+- Cancelled matches.
+- Disputed matches.
+- Pending result reviews.
+- Recent matches.
+- Recent player registrations.
+
+Financial statistics should only be displayed if compliant payment functionality is activated.
+
+## Player Management
+
+Create an admin player management page.
+
+Features:
+
+- View players.
+- Search players.
+- Filter players.
+- Sort players.
+- Pagination.
+- View player profiles.
+- View player statistics.
+- View match history.
+- View account status.
+
+## Player Actions
+
+Authorized admins should be able to:
+
+- Suspend accounts.
+- Restrict accounts.
+- Reactivate accounts.
+- Review suspicious activity.
+- View player match history.
+
+Implement appropriate confirmation dialogs for sensitive actions.
+
+## Admin Permissions
+
+- Protect admin routes.
+- Enforce role-based permissions.
+- Prevent unauthorized admin access.
+- Ensure server-side authorization.
+- Protect player data.
+
+## UI
+
+- Professional admin layout.
+- Sidebar navigation.
+- Dashboard statistics cards.
+- Charts where meaningful.
+- Player management table.
+- Search and filters.
+- Player details page.
+- Responsive design.
+- Loading states.
+- Empty states.
+- Error handling.
+
+## Development Rules
+
+- Use actual database records.
+- Do not use fake statistics.
+- Do not break Milestones 1–7.
+- Test admin access, player management and account actions.
+
+Implement Milestone 8 only. Do not begin Milestone 9.

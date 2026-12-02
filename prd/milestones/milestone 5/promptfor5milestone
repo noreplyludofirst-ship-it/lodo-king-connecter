@@ -1,0 +1,84 @@
+Implement Milestone 5 – Result Submission & Evidence Upload.
+
+## Objective
+Implement a complete match result submission system allowing one player to submit a match result with screenshot evidence and optional video evidence.
+
+Both-player confirmation must not be required for normal result submission.
+
+## Result Submission
+
+Allow eligible players to submit:
+
+- Match ID.
+- Winner declaration.
+- Screenshot evidence.
+- Optional video evidence.
+- Result submission time.
+
+## Submission Rules
+
+- Only players participating in the match can submit results.
+- Validate the match status.
+- Validate submission deadline.
+- Prevent duplicate submissions.
+- Validate uploaded files.
+- Validate file size.
+- Validate file type.
+- Securely store evidence.
+- Associate evidence with the correct match.
+- Maintain submission timestamps.
+- Prevent unauthorized result modifications.
+
+## Evidence Upload
+
+Implement:
+
+- Screenshot upload.
+- Optional video upload.
+- Upload progress.
+- File validation.
+- Preview.
+- Remove or replace evidence before submission.
+- Secure storage.
+- Error handling.
+- Successful submission notification.
+
+## Result UI
+
+Create a clean result submission page.
+
+Display:
+
+- Match ID.
+- Both player names.
+- Both external Ludo King usernames.
+- Winner selection.
+- Evidence upload.
+- Submission deadline.
+- Submission instructions.
+- Submit Result button.
+
+## After Submission
+
+- Save the submission to the database.
+- Update match status.
+- Notify the opponent.
+- Display submission status.
+- Display submitted evidence to authorized participants.
+- Prevent duplicate submissions.
+- Maintain result submission history.
+
+## Database
+
+Implement proper result and evidence records.
+
+Ensure proper relationships, validation and security.
+
+## Development Rules
+
+- Use the existing stack.
+- Do not use dummy uploads.
+- Do not break Milestones 1–4.
+- Test screenshot uploads, invalid files, duplicate submissions and result submission permissions.
+
+Implement Milestone 5 only. Do not begin Milestone 6.

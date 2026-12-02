@@ -1,0 +1,420 @@
+// Database schema for the match-management platform (PRD section 20).
+// Permissions are enforced in server code (lib/server); the database adds the integrity rules that must
+// hold no matter which code path writes: unique IDs, two slots per match, valid status moves, immutable audit logs.
+// Rules Prisma cannot express (check constraints, the status-transition trigger) live in the migration SQL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PLAYER
+  ADMIN
+  SUPER_ADMIN
+
+  @@map("user_role")
+}
+
+enum AccountStatus {
+  ACTIVE
+  RESTRICTED
+  SUSPENDED
+
+  @@map("account_status")
+}
+
+enum MatchStatus {
+  CREATED
+  WAITING_FOR_PLAYERS
+  READY
+  STARTING
+  IN_PROGRESS
+  AWAITING_RESULT
+  AWAITING_VERIFICATION
+  VERIFIED
+  DISPUTED
+  UNDER_ADMIN_REVIEW
+  COMPLETED
+  CANCELLED
+
+  @@map("match_status")
+}
+
+enum VerificationStatus {
+  PENDING
+  PASSED
+  NEEDS_REVIEW
+  FAILED
+  OVERRIDDEN
+
+  @@map("verification_status")
+}
+
+enum MatchOutcome {
+  PLAYER1_WIN
+  PLAYER2_WIN
+  DRAW
+  VOID
+
+  @@map("match_outcome")
+}
+
+enum EvidenceKind {
+  SCREENSHOT
+  VIDEO
+
+  @@map("evidence_kind")
+}
+
+enum DisputeReason {
+  WRONG_WINNER
+  INCORRECT_SCREENSHOT
+  FAKE_EVIDENCE
+  INCOMPLETE_MATCH
+  IDENTITY_MISMATCH
+  OTHER
+
+  @@map("dispute_reason")
+}
+
+enum DisputeStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  EVIDENCE_REQUESTED
+  RESOLVED
+  REJECTED
+
+  @@map("dispute_status")
+}
+
+enum TransactionType {
+  ENTRY_FEE
+  PRIZE
+  REFUND
+  ADJUSTMENT
+
+  @@map("transaction_type")
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  REFUNDED
+
+  @@map("transaction_status")
+}
+
+/// Login identity, role and account status. Never sent to the browser as a whole (it holds the password hash).
+model User {
+  id                String        @id @default(uuid()) @db.Uuid
+  email             String        @unique
+  passwordHash      String        @map("password_hash")
+  role              UserRole      @default(PLAYER)
+  status            AccountStatus @default(ACTIVE)
+  statusReason      String?       @map("status_reason")
+  statusChangedAt   DateTime?     @map("status_changed_at")
+  statusChangedById String?       @map("status_changed_by") @db.Uuid
+  /// Raised to sign the user out everywhere (password change, suspension).
+  sessionVersion    Int           @default(0) @map("session_version")
+  lastLoginAt       DateTime?     @map("last_login_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  profile          PlayerProfile?
+  statistics       PlayerStatistics?
+  passwordResets   PasswordResetToken[]
+  statusChangedBy  User?                @relation("StatusChangedBy", fields: [statusChangedById], references: [id], onDelete: SetNull)
+  statusChanges    User[]               @relation("StatusChangedBy")
+  createdMatches   Match[]              @relation("MatchCreator")
+  cancelledMatches Match[]              @relation("MatchCanceller")
+  matchSlots       MatchPlayer[]
+  submittedResults MatchResult[]        @relation("ResultSubmitter")
+  declaredWins     MatchResult[]        @relation("ResultDeclaredWinner")
+  finalWins        MatchResult[]        @relation("ResultFinalWinner")
+  finalizedResults MatchResult[]        @relation("ResultFinalizer")
+  raisedDisputes   MatchDispute[]       @relation("DisputeRaiser")
+  resolvedDisputes MatchDispute[]       @relation("DisputeResolver")
+  evidence         MatchEvidence[]
+  auditLogs        MatchAuditLog[]
+  notifications    Notification[]
+  transactions     Transaction[]
+  settingsUpdated  PlatformSetting[]
+  adminActions     AdminAction[]
+
+  @@index([role, status])
+  @@index([createdAt])
+  @@map("users")
+}
+
+/// Single-use password reset links. Only a hash of the token is stored, so a database leak cannot be used to reset passwords.
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+/// Public player card. `gameName` is the player's name inside the external game.
+model PlayerProfile {
+  userId            String    @id @map("user_id") @db.Uuid
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  username          String    @unique
+  displayName       String    @map("display_name")
+  gameName          String?   @map("game_name")
+  /// Short public player ID, for example "PK7M2QX9A".
+  playerCode        String    @unique @map("player_code")
+  avatarUrl         String?   @map("avatar_url")
+  /// When each name was last changed, used to limit how often it can change.
+  usernameChangedAt DateTime? @map("username_changed_at")
+  gameNameChangedAt DateTime? @map("game_name_changed_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  @@map("player_profiles")
+}
+
+/// Counts from finalised results only; written by server code when a match completes (Milestone 7).
+model PlayerStatistics {
+  userId        String   @id @map("user_id") @db.Uuid
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matchesPlayed Int      @default(0) @map("matches_played")
+  wins          Int      @default(0)
+  losses        Int      @default(0)
+  draws         Int      @default(0)
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([wins(sort: Desc)])
+  @@map("player_statistics")
+}
+
+model Match {
+  id               String      @id @default(uuid()) @db.Uuid
+  /// Short human-friendly match ID that players share, for example "K7M2QX9A".
+  code             String      @unique
+  status           MatchStatus @default(CREATED)
+  createdById      String      @map("created_by") @db.Uuid
+  createdBy        User        @relation("MatchCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  /// Copy of the rules and deadlines in force when the match was created, so later setting changes never rewrite it.
+  rules            Json        @default("{}")
+  entryFee         Decimal     @default(0) @map("entry_fee") @db.Decimal(12, 2)
+  currency         String      @default("INR")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  readyAt          DateTime?   @map("ready_at")
+  /// When the countdown ends. Set only while the match is STARTING.
+  countdownEndsAt  DateTime?   @map("countdown_ends_at")
+  startedAt        DateTime?   @map("started_at")
+  resultDeadlineAt DateTime?   @map("result_deadline_at")
+  completedAt      DateTime?   @map("completed_at")
+  cancelledAt      DateTime?   @map("cancelled_at")
+  cancelledById    String?     @map("cancelled_by") @db.Uuid
+  cancelledBy      User?       @relation("MatchCanceller", fields: [cancelledById], references: [id], onDelete: SetNull)
+  cancelReason     String?     @map("cancel_reason")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  players      MatchPlayer[]
+  result       MatchResult?
+  disputes     MatchDispute[]
+  evidence     MatchEvidence[]
+  auditLogs    MatchAuditLog[]
+  transactions Transaction[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([createdById])
+  @@map("matches")
+}
+
+/// Exactly two slots per match (slot 1 or 2); a player can hold only one of them.
+model MatchPlayer {
+  matchId  String    @map("match_id") @db.Uuid
+  match    Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  slot     Int       @db.SmallInt
+  userId   String    @map("user_id") @db.Uuid
+  user     User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  /// The player's external game name at the time they joined.
+  gameName String    @map("game_name")
+  isReady  Boolean   @default(false) @map("is_ready")
+  readyAt  DateTime? @map("ready_at")
+  joinedAt DateTime  @default(now()) @map("joined_at")
+
+  @@id([matchId, slot])
+  @@unique([matchId, userId])
+  @@index([userId, joinedAt(sort: Desc)])
+  @@map("match_players")
+}
+
+/// One result per match: what was submitted, how it was verified, and the final decision.
+model MatchResult {
+  id                  String             @id @default(uuid()) @db.Uuid
+  matchId             String             @unique @map("match_id") @db.Uuid
+  match               Match              @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  submittedById       String             @map("submitted_by") @db.Uuid
+  submittedBy         User               @relation("ResultSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  declaredWinnerId    String?            @map("declared_winner_id") @db.Uuid
+  declaredWinner      User?              @relation("ResultDeclaredWinner", fields: [declaredWinnerId], references: [id], onDelete: Restrict)
+  declaredOutcome     MatchOutcome       @map("declared_outcome")
+  declaration         String?
+  submittedAt         DateTime           @default(now()) @map("submitted_at")
+  verificationStatus  VerificationStatus @default(PENDING) @map("verification_status")
+  verificationDetails Json               @default("{}") @map("verification_details")
+  verifiedAt          DateTime?          @map("verified_at")
+  finalOutcome        MatchOutcome?      @map("final_outcome")
+  finalWinnerId       String?            @map("final_winner_id") @db.Uuid
+  finalWinner         User?              @relation("ResultFinalWinner", fields: [finalWinnerId], references: [id], onDelete: Restrict)
+  finalizedAt         DateTime?          @map("finalized_at")
+  finalizedById       String?            @map("finalized_by") @db.Uuid
+  finalizedBy         User?              @relation("ResultFinalizer", fields: [finalizedById], references: [id], onDelete: SetNull)
+
+  evidence MatchEvidence[]
+
+  @@index([verificationStatus, submittedAt])
+  @@map("match_results")
+}
+
+/// A match can have several disputes over time, but only one open at once (partial unique index in the migration).
+model MatchDispute {
+  id           String        @id @default(uuid()) @db.Uuid
+  matchId      String        @map("match_id") @db.Uuid
+  match        Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  raisedById   String        @map("raised_by") @db.Uuid
+  raisedBy     User          @relation("DisputeRaiser", fields: [raisedById], references: [id], onDelete: Restrict)
+  reason       DisputeReason
+  explanation  String
+  status       DisputeStatus @default(SUBMITTED)
+  resolution   String?
+  resolvedById String?       @map("resolved_by") @db.Uuid
+  resolvedBy   User?         @relation("DisputeResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedAt   DateTime?     @map("resolved_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  evidence MatchEvidence[]
+
+  @@index([matchId])
+  @@index([status, createdAt])
+  @@map("match_disputes")
+}
+
+/// Evidence files are stored outside the database; this holds the reference and metadata only.
+model MatchEvidence {
+  id           String        @id @default(uuid()) @db.Uuid
+  matchId      String        @map("match_id") @db.Uuid
+  match        Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  resultId     String?       @map("result_id") @db.Uuid
+  result       MatchResult?  @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  disputeId    String?       @map("dispute_id") @db.Uuid
+  dispute      MatchDispute? @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+  uploadedById String        @map("uploaded_by") @db.Uuid
+  uploadedBy   User          @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  kind         EvidenceKind
+  storagePath  String        @unique @map("storage_path")
+  mimeType     String        @map("mime_type")
+  sizeBytes    BigInt        @map("size_bytes")
+  /// Hash of the file, used to spot the same screenshot being reused across matches.
+  sha256       String?
+  ocrText      String?       @map("ocr_text")
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  @@index([matchId, createdAt])
+  @@index([sha256])
+  @@map("match_evidence")
+}
+
+/// Append-only history of everything that happens to a match (a database trigger blocks edits and deletes).
+model MatchAuditLog {
+  id         BigInt       @id @default(autoincrement())
+  matchId    String       @map("match_id") @db.Uuid
+  match      Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  actorId    String?      @map("actor_id") @db.Uuid
+  actor      User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  fromStatus MatchStatus? @map("from_status")
+  toStatus   MatchStatus? @map("to_status")
+  details    Json         @default("{}")
+  createdAt  DateTime     @default(now()) @map("created_at")
+
+  @@index([matchId, createdAt])
+  @@map("match_audit_logs")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String?
+  /// Relative in-app link only.
+  link      String?
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+/// Payment records. Unused while real-money features are disabled.
+model Transaction {
+  id                String            @id @default(uuid()) @db.Uuid
+  userId            String            @map("user_id") @db.Uuid
+  user              User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  matchId           String?           @map("match_id") @db.Uuid
+  match             Match?            @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  type              TransactionType
+  status            TransactionStatus @default(PENDING)
+  amount            Decimal           @db.Decimal(12, 2)
+  currency          String
+  provider          String?
+  providerReference String?           @unique @map("provider_reference")
+  /// Supplied by the server for each payment attempt so a retry can never charge twice.
+  idempotencyKey    String            @unique @map("idempotency_key")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([matchId])
+  @@map("transactions")
+}
+
+model PlatformSetting {
+  key         String   @id
+  value       Json
+  description String   @default("")
+  /// Public settings (rules, deadlines) may be shown to players; the rest are for admins only.
+  isPublic    Boolean  @default(false) @map("is_public")
+  updatedById String?  @map("updated_by") @db.Uuid
+  updatedBy   User?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("platform_settings")
+}
+
+/// Append-only record of what administrators did and why (a database trigger blocks edits and deletes).
+model AdminAction {
+  id         BigInt   @id @default(autoincrement())
+  adminId    String?  @map("admin_id") @db.Uuid
+  admin      User?    @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  action     String
+  targetType String   @map("target_type")
+  targetId   String?  @map("target_id")
+  reason     String?
+  details    Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt(sort: Desc)])
+  @@index([targetType, targetId])
+  @@map("admin_actions")
+}
