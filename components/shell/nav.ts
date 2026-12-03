@@ -9,6 +9,7 @@ export const PLAYER_NAV: NavItem[] = [
   { href: "/stats", label: "Statistics", icon: "stats" },
   { href: "/leaderboard", label: "Leaderboard", icon: "leaderboard", primary: true },
   { href: "/notifications", label: "Notifications", icon: "notifications" },
+  { href: "/wallet", label: "Demo wallet", icon: "transactions" },
   { href: "/profile", label: "Profile", icon: "profile", primary: true },
 ];
 

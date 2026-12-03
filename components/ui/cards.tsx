@@ -87,3 +87,4 @@ export function MatchCard({ match, href }: { match: MatchSummary; href?: string 
   );
   return href ? <Link href={href} className="block rounded-2xl">{body}</Link> : body;
 }
+

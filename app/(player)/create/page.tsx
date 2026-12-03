@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/server/auth";
 import { getSettings } from "@/lib/server/settings";
 import { listMatchesForPlayer } from "@/lib/server/queries";
-import { accountBlocker, activeMatchLimitMessage } from "@/lib/match-rules";
+import { accountBlocker, activeMatchLimitMessage, reachedActiveLimit } from "@/lib/match-rules";
 import { site } from "@/lib/site";
 import { Card, CardHeader, PageHeader } from "@/components/ui/card";
 import { Notice } from "@/components/ui/states";
@@ -18,7 +18,7 @@ export default async function CreateGamePage({ searchParams }: { searchParams: P
   const user = await requireUser();
   const [settings, active, { welcome }] = await Promise.all([getSettings(), listMatchesForPlayer(user.id, "active", 10), searchParams]);
   const accountProblem = accountBlocker(user, site.externalGame);
-  const atLimit = active.length >= settings.max_active_matches_per_player;
+  const atLimit = reachedActiveLimit(active.length, settings.max_active_matches_per_player);
   const blocked = accountProblem ?? (settings.maintenance_mode ? "The platform is under maintenance. Matches cannot be created right now." : atLimit ? activeMatchLimitMessage(settings.max_active_matches_per_player) : null);
 
   return (

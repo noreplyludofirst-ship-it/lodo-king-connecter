@@ -5,7 +5,7 @@ import { MATCH_CODE_PATTERN, normalizeMatchCode } from "../lib/ids.ts";
 
 const HOST = "host", GUEST = "guest", OTHER = "other";
 const waiting: MatchLike = { status: "WAITING_FOR_PLAYERS", createdById: HOST, players: [{ slot: 1, userId: HOST }] };
-const ready: MatchLike = { status: "READY", createdById: HOST, players: [{ slot: 1, userId: HOST }, { slot: 2, userId: GUEST }] };
+const ready: MatchLike = { status: "READY", createdById: HOST, players: [{ slot: 1, userId: HOST }, { slot: 2, userId: GUEST }], roomCode: "LK-1234" };
 const at = (status: MatchLike["status"], base: MatchLike = ready): MatchLike => ({ ...base, status });
 
 test("an open match can be joined by another player", () => {
@@ -95,7 +95,7 @@ test("custom price pools: whole amounts from the minimum, in steps of 50, up to 
 });
 
 test("readiness: only the two players, only once both seats are filled, only before play starts", () => {
-  const lobby = { status: "READY" as const, createdById: HOST, players: [{ slot: 1, userId: HOST, isReady: false }, { slot: 2, userId: GUEST, isReady: false }] };
+  const lobby = { status: "READY" as const, createdById: HOST, players: [{ slot: 1, userId: HOST, isReady: false }, { slot: 2, userId: GUEST, isReady: false }], roomCode: "LK-1234" };
   assert.equal(readinessBlocker(lobby, HOST), null);
   assert.equal(readinessBlocker(lobby, GUEST), null);
   assert.match(readinessBlocker(lobby, OTHER)!, /only the two players/i);

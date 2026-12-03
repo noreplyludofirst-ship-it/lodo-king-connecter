@@ -2,7 +2,7 @@
 import { PLAYER_CANCELLABLE, type MatchStatus } from "./matches.ts";
 
 export type MatchSeat = { slot: number; userId: string; isReady?: boolean };
-export type MatchLike = { status: MatchStatus; createdById: string; players: MatchSeat[] };
+export type MatchLike = { status: MatchStatus; createdById: string; players: MatchSeat[]; roomCode?: string | null };
 
 export const isParticipant = (match: Pick<MatchLike, "players">, userId: string) => match.players.some((player) => player.userId === userId);
 export const isFull = (match: Pick<MatchLike, "players">) => match.players.length >= 2;
@@ -70,6 +70,7 @@ export function readinessBlocker(match: MatchLike, userId: string): string | nul
   if (match.status === "COMPLETED") return "This match has already finished";
   if (!LOBBY_OPEN.includes(match.status)) return match.status === "WAITING_FOR_PLAYERS" ? "Wait for your opponent to join before getting ready" : "The match has already started";
   if (!isFull(match)) return "Wait for your opponent to join before getting ready";
+  if (!match.roomCode) return "The host must enter the game room code first";
   return null;
 }
 
@@ -145,3 +146,31 @@ export const ADMIN_CANCELLABLE: readonly MatchStatus[] = ["WAITING_FOR_PLAYERS",
 
 export const adminCancelBlocker = (status: MatchStatus): string | null =>
   ADMIN_CANCELLABLE.includes(status) ? null : status === "COMPLETED" ? "A completed match cannot be cancelled" : status === "CANCELLED" ? "This match is already cancelled" : "This match cannot be cancelled at this stage";
+
+/* ---------- Game room code (3-minute window) ---------- */
+
+/** The host has this long, after the guest joins, to create the game room and enter its code. */
+export const ROOM_CODE_WINDOW_MS = 3 * 60 * 1000;
+
+/** A room code is 4 to 20 letters or digits, with optional dashes. Returned in upper case. */
+export function normalizeRoomCode(raw: string): string | null {
+  const code = raw.trim().toUpperCase();
+  return /^[A-Z0-9][A-Z0-9-]{2,18}[A-Z0-9]$/.test(code) ? code : null;
+}
+
+/** Why the room code cannot be entered right now (null = it can). Only the host, once, before the window closes. */
+export function roomCodeBlocker(match: MatchLike & { roomCodeSetAt?: Date | null; roomDeadlineAt?: Date | null; roomCodeOwnerId?: string | null }, userId: string, now: Date): string | null {
+  if (!match.roomCodeOwnerId || match.roomCodeOwnerId !== userId) return "Only the player chosen for this match can enter the game room code";
+  if (match.status !== "READY") return "The game room code can only be entered before the match starts";
+  if (match.roomCode) return "The game room code has already been entered";
+  if (!match.roomDeadlineAt) return "Waiting for the second player to join before the room code can be entered";
+  if (now.getTime() > match.roomDeadlineAt.getTime()) return "The 3 minutes for entering the room code have passed";
+  return null;
+}
+
+/** True when the host has run out of time to enter the room code, so the match must be cancelled. */
+export const roomCodeExpired = (match: { status: MatchStatus; roomCode?: string | null; roomDeadlineAt?: Date | null }, now: Date) =>
+  match.status === "READY" && !match.roomCode && !!match.roomDeadlineAt && now.getTime() > match.roomDeadlineAt.getTime();
+
+/** The active-match limit is off when the setting is 0 (no limit). */
+export const reachedActiveLimit = (count: number, limit: number) => limit > 0 && count >= limit;

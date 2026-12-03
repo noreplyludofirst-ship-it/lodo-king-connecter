@@ -15,6 +15,8 @@ import { outcomeLabel } from "@/lib/stats";
 import { disputeLabel } from "@/lib/labels";
 import type { MatchStatus } from "@/lib/matches";
 import { AccountActions } from "./account-actions";
+import { DemoCreditGrant } from "./demo-credit-grant";
+import { walletOverview } from "@/lib/server/demo-wallet";
 
 export const metadata: Metadata = { title: "Player" };
 
@@ -33,6 +35,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   if (!data) notFound();
   const { user, stats, history, signals, activity, actions } = data;
   const canManage = can(admin, "admin.players.manage") && user.role === "PLAYER" && user.id !== admin.id;
+  const wallet = canManage ? await walletOverview(user.id) : null;
   const pages = Math.max(1, Math.ceil(history.total / history.pageSize));
 
   return (
@@ -115,6 +118,11 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
             </div>
           </div>
         )}
+      </Card>
+
+      <Card>
+        <CardHeader title="Demo wallet" description="Manual, non-redeemable test credits. These never represent a payment." />
+        {canManage && wallet ? <div className="space-y-4 p-5 sm:p-6"><p className="font-display text-3xl font-bold text-mist-50">{wallet.balance.toFixed(2)} credits</p><DemoCreditGrant playerId={user.id} /><ul className="divide-y divide-ink-700">{wallet.entries.slice(0, 8).map((entry) => <li key={entry.id} className="flex justify-between gap-3 py-2 text-sm"><span className="text-mist-300">{entry.description}</span><span className="text-mist-100">{Number(entry.amount).toFixed(2)} credits</span></li>)}</ul></div> : <p className="p-5 text-sm text-mist-500">Admin accounts do not use the player demo wallet.</p>}
       </Card>
 
       <Card>

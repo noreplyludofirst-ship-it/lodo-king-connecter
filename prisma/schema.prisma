@@ -111,6 +111,26 @@ enum TransactionStatus {
   @@map("transaction_status")
 }
 
+enum DemoDepositStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("demo_deposit_status")
+}
+
+enum DemoWalletEntryType {
+  ADMIN_CREDIT
+  DEMO_DEPOSIT
+  MATCH_STAKE
+  MATCH_REFUND
+  MATCH_PRIZE
+  PAYOUT
+  ADMIN_DEBIT
+
+  @@map("demo_wallet_entry_type")
+}
+
 /// Login identity, role and account status. Never sent to the browser as a whole (it holds the password hash).
 model User {
   id                String        @id @default(uuid()) @db.Uuid
@@ -129,26 +149,31 @@ model User {
   createdAt         DateTime      @default(now()) @map("created_at")
   updatedAt         DateTime      @updatedAt @map("updated_at")
 
-  profile          PlayerProfile?
-  statistics       PlayerStatistics?
-  passwordResets   PasswordResetToken[]
-  statusChangedBy  User?                @relation("StatusChangedBy", fields: [statusChangedById], references: [id], onDelete: SetNull)
-  statusChanges    User[]               @relation("StatusChangedBy")
-  createdMatches   Match[]              @relation("MatchCreator")
-  cancelledMatches Match[]              @relation("MatchCanceller")
-  matchSlots       MatchPlayer[]
-  submittedResults MatchResult[]        @relation("ResultSubmitter")
-  declaredWins     MatchResult[]        @relation("ResultDeclaredWinner")
-  finalWins        MatchResult[]        @relation("ResultFinalWinner")
-  finalizedResults MatchResult[]        @relation("ResultFinalizer")
-  raisedDisputes   MatchDispute[]       @relation("DisputeRaiser")
-  resolvedDisputes MatchDispute[]       @relation("DisputeResolver")
-  evidence         MatchEvidence[]
-  auditLogs        MatchAuditLog[]
-  notifications    Notification[]
-  transactions     Transaction[]
-  settingsUpdated  PlatformSetting[]
-  adminActions     AdminAction[]
+  profile           PlayerProfile?
+  statistics        PlayerStatistics?
+  passwordResets    PasswordResetToken[]
+  statusChangedBy   User?                @relation("StatusChangedBy", fields: [statusChangedById], references: [id], onDelete: SetNull)
+  statusChanges     User[]               @relation("StatusChangedBy")
+  createdMatches    Match[]              @relation("MatchCreator")
+  cancelledMatches  Match[]              @relation("MatchCanceller")
+  matchSlots        MatchPlayer[]
+  submittedResults  MatchResult[]        @relation("ResultSubmitter")
+  declaredWins      MatchResult[]        @relation("ResultDeclaredWinner")
+  finalWins         MatchResult[]        @relation("ResultFinalWinner")
+  finalizedResults  MatchResult[]        @relation("ResultFinalizer")
+  raisedDisputes    MatchDispute[]       @relation("DisputeRaiser")
+  resolvedDisputes  MatchDispute[]       @relation("DisputeResolver")
+  evidence          MatchEvidence[]
+  auditLogs         MatchAuditLog[]
+  notifications     Notification[]
+  transactions      Transaction[]
+  demoDeposits      DemoDepositRequest[] @relation("DepositOwner")
+  depositReviews    DemoDepositRequest[] @relation("DepositReviewer")
+  demoWalletEntries DemoWalletEntry[]
+  demoPayouts       DemoPayoutRequest[]  @relation("PayoutOwner")
+  payoutReviews     DemoPayoutRequest[]  @relation("PayoutReviewer")
+  settingsUpdated   PlatformSetting[]
+  adminActions      AdminAction[]
 
   @@index([role, status])
   @@index([createdAt])
@@ -217,6 +242,13 @@ model Match {
   readyAt          DateTime?   @map("ready_at")
   /// When the countdown ends. Set only while the match is STARTING.
   countdownEndsAt  DateTime?   @map("countdown_ends_at")
+  /// Room code of the game room the host created in the external game (entered on the platform).
+  roomCode         String?     @map("room_code")
+  roomCodeSetAt    DateTime?   @map("room_code_set_at")
+  /// Last moment the host may enter the room code (3 minutes after the guest joins).
+  roomDeadlineAt   DateTime?   @map("room_deadline_at")
+  /// The player chosen at random, when the second player joins, to enter the room code.
+  roomCodeOwnerId  String?     @map("room_code_owner_id") @db.Uuid
   startedAt        DateTime?   @map("started_at")
   resultDeadlineAt DateTime?   @map("result_deadline_at")
   completedAt      DateTime?   @map("completed_at")
@@ -389,6 +421,59 @@ model Transaction {
   @@index([userId, createdAt(sort: Desc)])
   @@index([matchId])
   @@map("transactions")
+}
+
+/// Demo-only deposit requests. A request is credited only after an admin approves the uploaded mock proof.
+model DemoDepositRequest {
+  id               String            @id @default(uuid()) @db.Uuid
+  userId           String            @map("user_id") @db.Uuid
+  user             User              @relation("DepositOwner", fields: [userId], references: [id], onDelete: Restrict)
+  amount           Decimal           @db.Decimal(12, 2)
+  reference        String            @unique
+  proofStoragePath String?           @map("proof_storage_path")
+  status           DemoDepositStatus @default(PENDING)
+  reviewedById     String?           @map("reviewed_by") @db.Uuid
+  reviewedBy       User?             @relation("DepositReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt       DateTime?         @map("reviewed_at")
+  reviewNote       String?           @map("review_note")
+  createdAt        DateTime          @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("demo_deposit_requests")
+}
+
+/// Append-only virtual-credit ledger. Entries never represent transferable or withdrawable money.
+model DemoWalletEntry {
+  id          String              @id @default(uuid()) @db.Uuid
+  userId      String              @map("user_id") @db.Uuid
+  user        User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  type        DemoWalletEntryType
+  amount      Decimal             @db.Decimal(12, 2)
+  reference   String              @unique
+  description String
+  createdAt   DateTime            @default(now()) @map("created_at")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("demo_wallet_entries")
+}
+
+/// Simulated cash-out workflow for UI practice. Approval marks a demo request complete; no transfer occurs.
+model DemoPayoutRequest {
+  id           String            @id @default(uuid()) @db.Uuid
+  userId       String            @map("user_id") @db.Uuid
+  user         User              @relation("PayoutOwner", fields: [userId], references: [id], onDelete: Restrict)
+  amount       Decimal           @db.Decimal(12, 2)
+  status       DemoDepositStatus @default(PENDING)
+  reviewedById String?           @map("reviewed_by") @db.Uuid
+  reviewedBy   User?             @relation("PayoutReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?         @map("reviewed_at")
+  reviewNote   String?           @map("review_note")
+  createdAt    DateTime          @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("demo_payout_requests")
 }
 
 model PlatformSetting {

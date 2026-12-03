@@ -91,6 +91,9 @@ tests/              unit tests
 - **Real money is off.** `real_money_enabled` defaults to `false`. Entry fees, prizes and payouts must stay
   disabled until the operator has confirmed the applicable laws, age restrictions and payment-provider
   requirements.
+- **Demo wallet.** The wallet prototype uses non-redeemable credits only. Its payment reference and QR panel
+  are illustrations; screenshots are sample evidence for admin review. Match stakes, prizes and payout
+  requests only change demo credits and never move money.
 
 ## What Milestone 1 includes
 

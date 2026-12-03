@@ -5,6 +5,7 @@ import { can, type Permission } from "@/lib/auth/roles";
 import { lockMatch } from "./matches";
 import { notifyUser } from "./notify";
 import { adminCancelBlocker, outcomeFor, OPEN_DISPUTE_STATUSES, RESULT_CHOICES, type ResultChoice } from "@/lib/match-rules";
+import { settleDemoMatch } from "./demo-wallet";
 
 export type ReviewOutcome = { ok: true } | { ok: false; error: string };
 const REVIEW_PERMISSION: Permission = "admin.evidence.review";
@@ -35,11 +36,13 @@ export async function decideResult(admin: CurrentUser, rawCode: string, decision
     if (decision === "APPROVE") {
       // The admin's choice is the final result, not the player's claim.
       const { outcome: finalOutcome, winnerId } = outcomeFor(chosen as ResultChoice, match.players);
+      await settleDemoMatch(tx, match.id, match.players, Number(match.entryFee), winnerId, finalOutcome === "DRAW");
       await tx.match.update({ where: { id: match.id }, data: { status: "COMPLETED", completedAt: now } });
       await tx.matchResult.update({ where: { matchId: match.id }, data: { finalOutcome, finalWinnerId: winnerId, finalizedAt: now, finalizedById: admin.id, verificationStatus: result.verificationStatus === "PASSED" && finalOutcome === result.declaredOutcome ? "PASSED" : "OVERRIDDEN" } });
       await audit(tx, admin, match.id, "result_approved", "UNDER_ADMIN_REVIEW", "COMPLETED", { note, submittedOutcome: result.declaredOutcome, finalOutcome });
       for (const player of match.players) await notifyUser(tx, player.userId, "result_final", "Match result approved", note, `/matches/${match.code}/result`);
     } else {
+      await settleDemoMatch(tx, match.id, match.players, Number(match.entryFee), null, true);
       await tx.match.update({ where: { id: match.id }, data: { status: "CANCELLED", cancelledAt: now, cancelReason: `Result rejected by admin: ${note}` } });
       await tx.matchResult.update({ where: { matchId: match.id }, data: { finalOutcome: "VOID", finalizedAt: now, finalizedById: admin.id, verificationStatus: "OVERRIDDEN" } });
       await audit(tx, admin, match.id, "result_rejected", "UNDER_ADMIN_REVIEW", "CANCELLED", { note });
@@ -91,10 +94,12 @@ export async function closeDispute(admin: CurrentUser, disputeId: string, action
     const finalChoice: ResultChoice | "VOID" = outcome;
     await tx.matchDispute.update({ where: { id: disputeId }, data: { status: action === "REJECT" ? "REJECTED" : "RESOLVED", resolution: note, resolvedById: admin.id, resolvedAt: now } });
     if (finalChoice === "VOID") {
+      await settleDemoMatch(tx, match.id, match.players, Number(match.entryFee), null, true);
       await tx.match.update({ where: { id: match.id }, data: { status: "CANCELLED", cancelledAt: now, cancelReason: `Voided by admin: ${note}` } });
       await tx.matchResult.update({ where: { matchId: match.id }, data: { finalOutcome: "VOID", finalizedAt: now, finalizedById: admin.id, verificationStatus: "OVERRIDDEN" } });
     } else {
       const { outcome: stored, winnerId } = outcomeFor(finalChoice, match.players);
+      await settleDemoMatch(tx, match.id, match.players, Number(match.entryFee), winnerId, stored === "DRAW");
       await tx.match.update({ where: { id: match.id }, data: { status: "COMPLETED", completedAt: now } });
       await tx.matchResult.update({ where: { matchId: match.id }, data: { finalOutcome: stored, finalWinnerId: winnerId, finalizedAt: now, finalizedById: admin.id, verificationStatus: "OVERRIDDEN" } });
     }
@@ -116,6 +121,7 @@ export async function adminCancelMatch(admin: CurrentUser, rawCode: string, note
     if (blocked) return { ok: false, error: blocked } as ReviewOutcome;
     const now = new Date();
     const from = match.status;
+    await settleDemoMatch(tx, match.id, match.players, Number(match.entryFee), null, true);
     await tx.matchDispute.updateMany({ where: { matchId: match.id, status: { in: [...OPEN_DISPUTE_STATUSES] } }, data: { status: "REJECTED", resolution: `Match cancelled by admin: ${note}`, resolvedById: admin.id, resolvedAt: now } });
     await tx.match.update({ where: { id: match.id }, data: { status: "CANCELLED", cancelledAt: now, cancelledById: admin.id, cancelReason: `Cancelled by admin: ${note}` } });
     const result = await tx.matchResult.findUnique({ where: { matchId: match.id }, select: { id: true } });

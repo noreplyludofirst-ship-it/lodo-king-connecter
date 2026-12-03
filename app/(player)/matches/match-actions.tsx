@@ -7,6 +7,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
+import { useNow } from "@/components/ui/clock";
 import { cancelMatchAction, createMatchAction, joinMatchAction, leaveMatchAction, setReadinessAction, startMatchAction, type MatchActionState } from "./actions";
 
 const initial: MatchActionState = {};
@@ -69,7 +70,7 @@ export function JoinThisMatch({ code, disabledReason }: { code: string; disabled
     <form action={action} className="space-y-3">
       {state.error && <Notice tone="danger">{state.error}</Notice>}
       <input type="hidden" name="code" value={code} />
-      <Button type="submit" size="lg" loading={pending} disabled={Boolean(disabledReason)} className="w-full sm:w-auto"><LogIn aria-hidden className="h-4 w-4" />{pending ? "Joining…" : "Join as Player 2"}</Button>
+      <Button type="submit" size="lg" loading={pending} disabled={Boolean(disabledReason)} className="w-full whitespace-nowrap sm:w-auto"><LogIn aria-hidden className="h-4 w-4" />{pending ? "Joining…" : "Join as Player 2"}</Button>
     </form>
   );
 }
@@ -172,14 +173,10 @@ export function ReadyControl({ code, ready, disabledReason }: { code: string; re
 /** Counts down to the start time shown on the server. The server checks the time again before the match starts. */
 export function Countdown({ code, endsAt }: { code: string; endsAt: string }) {
   const end = new Date(endsAt).getTime();
-  const [now, setNow] = useState(() => Date.now());
+  const now = useNow();
   const router = useRouter();
   const toast = useToast();
   const sent = useRef(false);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(timer);
-  }, []);
   const remaining = Math.max(0, Math.ceil((end - now) / 1000));
   useEffect(() => {
     if (remaining > 0 || sent.current) return;
@@ -193,7 +190,7 @@ export function Countdown({ code, endsAt }: { code: string; endsAt: string }) {
     <div role="timer" aria-live="polite" className="flex items-center gap-5 rounded-2xl border border-brand-400/40 bg-brand-600/10 p-5">
       <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
         <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-brand-500/30" />
-        <span className="relative flex h-20 w-20 items-center justify-center rounded-full border-4 border-brand-400 bg-ink-900 font-display text-3xl font-bold tabular-nums text-mist-50">{remaining}</span>
+        <span className="relative flex h-20 w-20 items-center justify-center rounded-full border-4 border-brand-400 bg-ink-900 font-display text-3xl font-bold tabular-nums text-mist-50">{now > 0 ? remaining : "--"}</span>
       </div>
       <div>
         <p className="text-sm font-semibold text-mist-50">Both players are ready</p>

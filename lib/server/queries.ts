@@ -27,3 +27,16 @@ export async function listMatchesForPlayer(userId: string, scope: "active" | "fi
   });
   return rows.map(toSummary);
 }
+
+/** Matches waiting for a second player that this viewer is not already in. Newest first. */
+export async function listOpenMatches(viewerId: string, take = 20) {
+  return prisma.match.findMany({
+    where: { status: "WAITING_FOR_PLAYERS", players: { none: { userId: viewerId } } },
+    orderBy: { createdAt: "desc" },
+    take,
+    select: {
+      code: true, createdAt: true, entryFee: true, currency: true,
+      players: { orderBy: { slot: "asc" }, select: { slot: true, gameName: true, user: { select: { profile: { select: { displayName: true, username: true, avatarUrl: true } } } } } },
+    },
+  });
+}

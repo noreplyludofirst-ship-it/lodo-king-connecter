@@ -12,11 +12,11 @@ export const metadata: Metadata = {
   title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
   description: `${site.tagline}. Create or join a match, play in the official app, submit the result with proof.`,
 };
-export const viewport: Viewport = { themeColor: "#07080d", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#fbf7f0", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" className={`${body.variable} ${display.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${body.variable} ${display.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

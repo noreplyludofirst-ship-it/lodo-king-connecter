@@ -112,3 +112,28 @@ test("notification filters map to the right types, and 'all' is not type-based",
   assert.equal(new Set(every).size, every.length, "no type appears in two filters");
   assert.ok(DUPLICATE_WINDOW_MS >= 10_000);
 });
+
+import { normalizeRoomCode, roomCodeBlocker, roomCodeExpired, ROOM_CODE_WINDOW_MS } from "../lib/match-rules.ts";
+test("room code: normalised, length-checked, host only, once, within 3 minutes", () => {
+  assert.equal(normalizeRoomCode(" lk-4821 "), "LK-4821");
+  assert.equal(normalizeRoomCode("ab"), null, "too short");
+  assert.equal(normalizeRoomCode("ROOM 12"), null, "spaces not allowed");
+  assert.equal(normalizeRoomCode("-ROOM"), null, "cannot start with a dash");
+  assert.equal(ROOM_CODE_WINDOW_MS, 180000);
+  const joined = new Date("2026-12-02T10:00:00Z");
+  const ready = { status: "READY" as const, createdById: "host", players: [], roomCode: null, roomCodeSetAt: null, roomCodeOwnerId: "host", roomDeadlineAt: new Date(joined.getTime() + ROOM_CODE_WINDOW_MS) };
+  assert.equal(roomCodeBlocker(ready, "host", new Date("2026-12-02T10:01:00Z")), null);
+  assert.match(roomCodeBlocker(ready, "guest", new Date("2026-12-02T10:01:00Z"))!, /Only the player chosen/);
+  assert.match(roomCodeBlocker(ready, "host", new Date("2026-12-02T10:04:00Z"))!, /3 minutes/);
+  assert.match(roomCodeBlocker({ ...ready, roomCode: "LK-1" }, "host", new Date("2026-12-02T10:01:00Z"))!, /already/);
+  assert.equal(roomCodeExpired(ready, new Date("2026-12-02T10:03:01Z")), true);
+  assert.equal(roomCodeExpired(ready, new Date("2026-12-02T10:02:00Z")), false);
+  assert.equal(roomCodeExpired({ ...ready, roomCode: "LK-1" }, new Date("2026-12-02T10:09:00Z")), false, "a code was entered, so no expiry");
+});
+
+import { payoutPreview } from "../lib/payout.ts";
+test("payout preview: pool is two stakes, the platform keeps 5% of the pool, the winner gets the rest", () => {
+  assert.deepEqual(payoutPreview(50), { stake: 50, pool: 100, fee: 5, winner: 95 });
+  assert.deepEqual(payoutPreview(100), { stake: 100, pool: 200, fee: 10, winner: 190 });
+  assert.deepEqual(payoutPreview(10), { stake: 10, pool: 20, fee: 1, winner: 19 });
+});

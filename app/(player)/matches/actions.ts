@@ -2,7 +2,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/server/auth";
-import { cancelMatch, createMatch, joinMatch, leaveMatch, setReadiness, startMatch } from "@/lib/server/matches";
+import { cancelMatch, createMatch, joinMatch, leaveMatch, setReadiness, startMatch, submitRoomCode } from "@/lib/server/matches";
 import { rateLimit } from "@/lib/server/rate-limit";
 
 export type MatchActionState = { error?: string; code?: string };
@@ -62,6 +62,16 @@ export async function startMatchAction(code: string): Promise<MatchActionState> 
   const user = await getCurrentUser();
   if (!user) return SIGNED_OUT;
   const result = await startMatch(user, String(code));
+  if (!result.ok) return { error: result.error };
+  refresh();
+  return {};
+}
+
+/** The host enters the game room code (once, within 3 minutes of the guest joining). */
+export async function submitRoomCodeAction(code: string, roomCode: string): Promise<MatchActionState> {
+  const user = await getCurrentUser();
+  if (!user) return SIGNED_OUT;
+  const result = await submitRoomCode(user, String(code), String(roomCode));
   if (!result.ok) return { error: result.error };
   refresh();
   return {};

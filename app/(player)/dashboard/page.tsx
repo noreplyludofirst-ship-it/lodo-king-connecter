@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/server/auth";
 import { prisma } from "@/lib/server/prisma";
 import { listMatchesForPlayer } from "@/lib/server/queries";
 import { ButtonLink } from "@/components/ui/button";
-import { Card, CardHeader, PageHeader } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
 import { MatchCard, StatCard } from "@/components/ui/cards";
 import { EmptyState, Notice } from "@/components/ui/states";
 import { site } from "@/lib/site";
@@ -32,11 +32,29 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader title={`Hi, ${user.displayName}`} description="Your matches, results and standing at a glance." action={<>{!user.gameName && <ButtonLink href="/profile" variant="secondary">Add game name</ButtonLink>}<ButtonLink href="/matches">Go to matches</ButtonLink></>} />
+      <section aria-label="Welcome" className="relative overflow-hidden rounded-2xl border border-brand-400/30 bg-gradient-to-br from-brand-600 via-brand-500 to-brand-700 p-6 text-white shadow-glow sm:p-8">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gold-400/25 blur-3xl" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-widest text-white/75">Welcome back</p>
+            <h1 className="mt-1 truncate font-display text-3xl font-bold sm:text-4xl">Hi, {user.displayName}</h1>
+            <p className="mt-2 max-w-xl text-sm text-white/85">
+              {activeMatches.length > 0
+                ? `You have ${activeMatches.length} active match${activeMatches.length === 1 ? "" : "es"}. Open one to keep it moving.`
+                : "No match in play. Start a game and share its ID with your opponent."}
+              {!user.gameName && " Add your game name so opponents can find you."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/create" size="lg" variant="gold"><Plus aria-hidden className="h-5 w-5" />Create game</ButtonLink>
+            <ButtonLink href="/matches" size="lg" variant="secondary" className="border-white/40 bg-white/10 text-white hover:bg-white/20">Join with ID</ButtonLink>
+            {!user.gameName && <ButtonLink href="/profile" size="lg" variant="ghost" className="text-white hover:bg-white/15">Add game name</ButtonLink>}
+          </div>
+        </div>
+      </section>
       {welcome && <Notice tone="success">Welcome to {site.name}! Your account is ready. Next, add your {site.externalGame} name on your profile.</Notice>}
       {user.status === "RESTRICTED" && <Notice tone="warning">Your account is restricted, so you cannot create or join matches right now. Contact support for details.</Notice>}
 
-      <ButtonLink href="/create" size="lg" className="w-full lg:hidden"><Plus aria-hidden className="h-5 w-5" />Create game</ButtonLink>
       <section aria-label="Your statistics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Matches played" value={played} hint="Finalised results only" icon={<Swords aria-hidden className="h-5 w-5" />} />
         <StatCard label="Wins" value={stats?.wins ?? 0} hint={`${stats?.losses ?? 0} losses · ${stats?.draws ?? 0} draws`} icon={<Trophy aria-hidden className="h-5 w-5" />} accent="gold" />

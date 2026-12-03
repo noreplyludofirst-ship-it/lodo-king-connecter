@@ -6,11 +6,15 @@ export const SETTING_DEFAULTS = {
   real_money_enabled: false,
   default_entry_fee: 0,
   currency: "INR",
+  /** Payee label shown on the demo wallet payment screen. */
+  demo_payment_payee_name: "",
+  /** Optional public site origin used when forming demo-wallet QR targets; empty uses APP_URL. */
+  demo_payment_base_url: "",
   match_duration_minutes: 45,
   result_deadline_minutes: 30,
   dispute_deadline_minutes: 60,
   ready_countdown_seconds: 10,
-  max_active_matches_per_player: 5,
+  max_active_matches_per_player: 0,
   /** Price-pool choices a player can pick when creating a match (in the platform currency). */
   price_pool_tiers: [50, 100, 150, 200, 250, 5000] as number[],
   /** Custom price pool: the smallest amount, the largest amount and the step amounts must move in. */

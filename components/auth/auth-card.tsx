@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/server/auth";
 import { Card } from "@/components/ui/card";
 import { Logo } from "@/components/shell/logo";
+import { ThemeToggle } from "@/components/ui/theme";
 import { site } from "@/lib/site";
 
 /**
@@ -26,7 +27,7 @@ export function AuthCard({ title, description, children, footer, guestOnly = tru
   return (
     <main className="arena-backdrop flex min-h-screen flex-col items-center justify-center px-4 py-10">
       {guestOnly && <Suspense fallback={null}><RedirectIfSignedIn /></Suspense>}
-      <Link href="/" className="mb-8"><Logo /></Link>
+      <div className="mb-6 flex w-full max-w-md items-center justify-between"><Link href="/"><Logo /></Link><ThemeToggle /></div>
       <Card className="w-full max-w-md animate-rise p-6 sm:p-8">
         <h1 className="text-2xl font-bold">{title}</h1>
         <p className="mb-6 mt-1.5 text-sm text-mist-400">{description}</p>

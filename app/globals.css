@@ -9,55 +9,64 @@
  *   gold-*   highlight for wins and key numbers
  *   token-*  the four brand accent colours, used sparingly as accents
  */
-/* Colour values. The dark theme is the default; [data-theme="light"] switches the same names to the bright palette. */
-:root, :root[data-theme="dark"] {
-  --c-ink-950: #07080d;
-  --c-ink-900: #0c0e15;
-  --c-ink-850: #11141d;
-  --c-ink-800: #171b27;
-  --c-ink-700: #1f2433;
-  --c-ink-600: #2b3246;
-  --c-ink-500: #3d4660;
-  --c-mist-50: #f5f6fb;
-  --c-mist-200: #d3d8e6;
-  --c-mist-300: #b3bace;
-  --c-mist-400: #9199b0;
-  --c-mist-500: #6f778d;
-  --c-brand-200: #d4caff;
-  --c-brand-300: #b9a8ff;
-  --c-brand-400: #9c86ff;
-  --c-brand-500: #7f61ff;
-  --c-brand-600: #6846f0;
-  --c-brand-700: #5334c7;
-  --c-gold-300: #ffd98a;
-  --c-gold-400: #ffc857;
-  --c-gold-500: #f5a524;
-}
-:root[data-theme="light"] {
-  --c-ink-950: #f5f6fb;
+/* Light theme (default). The dark theme below replaces the same names. */
+:root {
+  --c-ink-950: #fbf7f0;
   --c-ink-900: #ffffff;
-  --c-ink-850: #ffffff;
-  --c-ink-800: #eef1f8;
-  --c-ink-700: #dde2ee;
-  --c-ink-600: #c7cedd;
-  --c-ink-500: #a4adc2;
-  --c-mist-50: #141826;
-  --c-mist-200: #2a3047;
-  --c-mist-300: #3c4460;
-  --c-mist-400: #5b6480;
-  --c-mist-500: #7a8299;
-  --c-brand-200: #4a36c4;
-  --c-brand-300: #5a3fd6;
-  --c-brand-400: #6846f0;
-  --c-brand-500: #6846f0;
-  --c-brand-600: #5334c7;
-  --c-brand-700: #422aa0;
-  --c-gold-300: #b7791f;
-  --c-gold-400: #b7791f;
-  --c-gold-500: #c27a10;
+  --c-ink-850: #fffdf9;
+  --c-ink-800: #f5efe4;
+  --c-ink-700: #e8e0d2;
+  --c-ink-600: #d4c9b6;
+  --c-ink-500: #b5a893;
+  --c-mist-50: #1c1b1f;
+  --c-mist-200: #2e2c33;
+  --c-mist-300: #45424c;
+  --c-mist-400: #615d68;
+  --c-mist-500: #7d7885;
+  --c-brand-200: #cdeee9;
+  --c-brand-300: #0f766e;
+  --c-brand-400: #0d9488;
+  --c-brand-500: #0f766e;
+  --c-brand-600: #115e59;
+  --c-brand-700: #134e4a;
+  --c-gold-300: #b4432a;
+  --c-gold-400: #d9482b;
+  --c-gold-500: #f59e0b;
+  --c-glow-a: rgb(15 118 110 / 0.14);
+  --c-glow-b: rgb(217 72 43 / 0.10);
+  --c-shadow-card: 0 1px 2px rgb(60 40 20 / 0.06), 0 12px 32px -14px rgb(90 60 30 / 0.20);
+  --c-shadow-glow: 0 0 0 1px rgb(15 118 110 / 0.30), 0 10px 30px -8px rgb(15 118 110 / 0.45);
   color-scheme: light;
 }
-:root[data-theme="dark"] { color-scheme: dark; }
+
+:root[data-theme="dark"] {
+  --c-ink-950: #0b1716;
+  --c-ink-900: #112221;
+  --c-ink-850: #142a29;
+  --c-ink-800: #1a3231;
+  --c-ink-700: #233f3d;
+  --c-ink-600: #2e5250;
+  --c-ink-500: #4b7371;
+  --c-mist-50: #f2f7f6;
+  --c-mist-200: #d2e3e0;
+  --c-mist-300: #aec8c4;
+  --c-mist-400: #8aa6a1;
+  --c-mist-500: #647f7a;
+  --c-brand-200: #0f3b37;
+  --c-brand-300: #5fd3c4;
+  --c-brand-400: #2dd4bf;
+  --c-brand-500: #14b8a6;
+  --c-brand-600: #0f9488;
+  --c-brand-700: #0b6e66;
+  --c-gold-300: #ff9f7a;
+  --c-gold-400: #ff6b4a;
+  --c-gold-500: #fbbf24;
+  --c-glow-a: rgb(45 212 191 / 0.12);
+  --c-glow-b: rgb(255 107 74 / 0.10);
+  --c-shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px rgb(0 0 0 / 0.40);
+  --c-shadow-glow: 0 0 0 1px rgb(45 212 191 / 0.30), 0 10px 30px -8px rgb(45 212 191 / 0.40);
+  color-scheme: dark;
+}
 
 @theme {
   --color-ink-950: var(--c-ink-950);
@@ -103,8 +112,8 @@
   --radius-xl: 1rem;
   --radius-2xl: 1.375rem;
 
-  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px rgb(0 0 0 / 0.35);
-  --shadow-glow: 0 0 0 1px rgb(127 97 255 / 0.35), 0 8px 32px rgb(127 97 255 / 0.25);
+  --shadow-card: var(--c-shadow-card);
+  --shadow-glow: var(--c-shadow-glow);
 
   --animate-fade-in: fade-in 200ms ease-out both;
   --animate-rise: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -117,7 +126,7 @@
   @keyframes toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 }
 
-:root { color-scheme: dark; }
+
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -138,8 +147,8 @@ dialog::backdrop { background: rgb(4 5 9 / 0.72); backdrop-filter: blur(3px); }
 /* Subtle page backdrop used behind the app shell and marketing pages. */
 .arena-backdrop {
   background:
-    radial-gradient(60rem 30rem at 85% -10%, rgb(127 97 255 / 0.16), transparent 60%),
-    radial-gradient(40rem 24rem at -10% 10%, rgb(75 147 255 / 0.09), transparent 60%),
+    radial-gradient(60rem 30rem at 85% -10%, var(--c-glow-a), transparent 60%),
+    radial-gradient(40rem 24rem at -10% 10%, var(--c-glow-b), transparent 60%),
     var(--color-ink-950);
 }
 

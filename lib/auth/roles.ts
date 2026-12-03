@@ -40,7 +40,7 @@ export function can(account: { role: Role; status: AccountStatus }, permission: 
 }
 
 /** Path prefixes that require a signed-in user; the proxy and the layouts both enforce this. */
-export const PROTECTED_PREFIXES = ["/dashboard", "/create", "/matches", "/history", "/stats", "/leaderboard", "/notifications", "/profile", "/admin"];
+export const PROTECTED_PREFIXES = ["/dashboard", "/create", "/matches", "/history", "/stats", "/leaderboard", "/notifications", "/profile", "/wallet", "/admin"];
 /** Pages for signed-out visitors; signed-in users are sent to their dashboard instead. */
 export const GUEST_ONLY_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"];
 export const isProtectedPath = (pathname: string) => PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));

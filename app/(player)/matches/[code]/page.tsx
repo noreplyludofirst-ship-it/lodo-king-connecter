@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CircleCheck, Clock3, Hourglass, ListChecks, ShieldCheck, Smartphone, Users } from "lucide-react";
 import { requireUser } from "@/lib/server/auth";
-import { getMatchForViewer, type MatchView } from "@/lib/server/matches";
+import { getMatchForViewer, type MatchView, expireRoomCodeIfDue } from "@/lib/server/matches";
 import { getSettings } from "@/lib/server/settings";
 import { accountBlocker, cancelBlocker, leaveBlocker } from "@/lib/match-rules";
 import { Badge, MatchStatusBadge } from "@/components/ui/badge";
@@ -13,6 +13,8 @@ import { EmptyState, Notice } from "@/components/ui/states";
 import { site } from "@/lib/site";
 import { CancelMatchButton, Countdown, CopyField, InviteLinkField, JoinThisMatch, LeaveMatchButton, ReadyControl, ShareInvite } from "../match-actions";
 import { LiveRefresh } from "@/components/shell/live-refresh";
+import { RoomCodeBox } from "../room-code";
+import { payoutPreview } from "@/lib/payout";
 
 export const metadata: Metadata = { title: "Match" };
 // Blocking route: the page needs its data before it renders, so it is not prerendered as a shell.
@@ -45,6 +47,7 @@ function Price({ price }: { price: string | null }) {
 export default async function MatchPage({ params }: { params: Promise<{ code: string }> }) {
   const user = await requireUser();
   const { code } = await params;
+  await expireRoomCodeIfDue(code);
   const [match, settings] = await Promise.all([getMatchForViewer(code, user), getSettings()]);
   if (!match) notFound();
   const back = <ButtonLink href="/matches" variant="ghost" size="sm">← All matches</ButtonLink>;
@@ -131,6 +134,23 @@ export default async function MatchPage({ params }: { params: Promise<{ code: st
           <MatchStatusBadge status={match.status} />
         </div>
 
+        <div className="border-b border-ink-700 p-5 sm:p-6">
+          <div className="relative overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 p-5 text-mist-50 sm:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-mist-500">Your stake</p>
+            <p className="mt-1 font-display text-4xl font-black tracking-tight sm:text-5xl">{match.price ?? "Free match"}</p>
+            {match.stake > 0 && (() => {
+              const p = payoutPreview(match.stake);
+              return (
+                <dl className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-ink-700 bg-ink-800 p-3 text-sm">
+                  <div><dt className="text-[10px] uppercase tracking-wider text-mist-500">Pool</dt><dd className="font-bold">{match.currency} {p.pool.toLocaleString("en-IN")}</dd></div>
+                  <div><dt className="text-[10px] uppercase tracking-wider text-mist-500">Platform 5%</dt><dd className="font-bold">{match.currency} {p.fee.toLocaleString("en-IN")}</dd></div>
+                  <div className="col-span-3 mt-1 flex items-center justify-between gap-3 rounded-lg bg-white px-4 py-3 text-ink-950 shadow-glow sm:col-span-1 sm:block sm:py-2"><dt className="text-[10px] font-bold uppercase tracking-widest text-gold-400">Winner gets</dt><dd className="font-display text-2xl font-black text-gold-400">{match.currency} {p.winner.toLocaleString("en-IN")}</dd></div>
+                </dl>
+              );
+            })()}
+            <p className="mt-3 text-xs text-mist-500">Preview only. Real money is switched off, so nothing is charged or paid.</p>
+          </div>
+        </div>
         <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-5">
           <div className="space-y-3 lg:col-span-3">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-mist-400">Players</h2>
@@ -141,6 +161,7 @@ export default async function MatchPage({ params }: { params: Promise<{ code: st
             </div>
             {waiting && <div role="status" className="flex items-center gap-3 rounded-xl border border-dashed border-ink-600 px-4 py-3 text-sm text-mist-300"><Hourglass aria-hidden className="h-5 w-5 shrink-0 animate-pulse text-brand-300" />Waiting for Player 2 to join. This page updates on its own.</div>}
             {ready && <div role="status" className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-mist-200"><CircleCheck aria-hidden className="h-5 w-5 shrink-0 text-success" />The match is full. Both player slots are taken and nobody else can join.</div>}
+            <RoomCodeBox code={match.code} isHost={match.roomCodeOwnerId === user.id} hostName={[one, two].find((p) => p?.userId === match.roomCodeOwnerId)?.displayName ?? "the chosen player"} roomCode={match.roomCode ?? null} deadlineAt={match.roomDeadlineAt ? match.roomDeadlineAt.toISOString() : null} status={match.status} />
             {starting && match.countdownEndsAt && <Countdown code={match.code} endsAt={match.countdownEndsAt.toISOString()} />}
             {inProgress && <Notice tone="success">The match is in progress. Play it in the game app, then come back here to submit the result.</Notice>}
             {(match.status === "VERIFIED" || match.status === "UNDER_ADMIN_REVIEW" || match.status === "COMPLETED") && <Notice tone={match.status === "UNDER_ADMIN_REVIEW" ? "warning" : "success"}>{match.status === "VERIFIED" ? "A result has been submitted and passed the automatic checks. It is open for reports for a short time." : match.status === "UNDER_ADMIN_REVIEW" ? "The result is on hold while an admin reviews it." : "This match is finished."} <ButtonLink href={`/matches/${match.code}/result`} variant="secondary" size="sm" className="ml-2 align-middle">View result</ButtonLink></Notice>}
@@ -157,7 +178,7 @@ export default async function MatchPage({ params }: { params: Promise<{ code: st
             {me?.gameName && <CopyField label="Your game name" value={me.gameName} />}
             {opponent?.gameName && <CopyField label="Opponent's game name" value={opponent.gameName} />}
             {match.isParticipant && inProgress && <div className="border-t border-ink-700 pt-4"><ButtonLink href={`/matches/${match.code}/result`} size="lg" className="w-full sm:w-auto">Submit result</ButtonLink></div>}
-            {match.isParticipant && (ready || starting) && bothSeatedReady(match) && <div className="space-y-3 border-t border-ink-700 pt-4"><p className="text-sm font-semibold text-mist-50">Your readiness</p><ReadyControl code={match.code} ready={Boolean(me?.isReady)} /></div>}
+            {match.isParticipant && (ready || starting) && bothSeatedReady(match) && match.roomCode && <div className="space-y-3 border-t border-ink-700 pt-4"><p className="text-sm font-semibold text-mist-50">Your readiness</p><ReadyControl code={match.code} ready={Boolean(me?.isReady)} /></div>}
             {waiting && <><InviteLinkField path={invitePath} /><ShareInvite code={match.code} path={invitePath} /></>}
             {(canCancel || canLeave) && <div className="flex flex-wrap gap-2 border-t border-ink-700 pt-4">{canCancel && <CancelMatchButton code={match.code} opponentJoined={seats.length === 2} />}{canLeave && <LeaveMatchButton code={match.code} />}</div>}
           </div>

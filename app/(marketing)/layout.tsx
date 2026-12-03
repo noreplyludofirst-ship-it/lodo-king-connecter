@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/ui/theme";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/shell/logo";
@@ -11,6 +12,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           <Link href="/"><Logo /></Link>
           <nav aria-label="Site" className="flex items-center gap-1 sm:gap-2">
             <Link href="/rules" className="rounded-lg px-3 py-2 text-sm font-medium text-mist-300 hover:bg-ink-800 hover:text-mist-50">Rules</Link>
+            <ThemeToggle />
             <Link href="/login" className="rounded-lg px-3 py-2 text-sm font-medium text-mist-300 hover:bg-ink-800 hover:text-mist-50">Sign in</Link>
             <ButtonLink href="/register" size="sm">Sign up</ButtonLink>
           </nav>

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, PageHeader } from "@/components/ui/card";
 import { EmptyState, Notice } from "@/components/ui/states";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
+import { DemoBaseUrlForm } from "./demo-base-url-form";
 
 export const metadata: Metadata = { title: "Platform settings" };
 
@@ -16,10 +17,13 @@ const show = (value: unknown) => (typeof value === "boolean" ? (value ? "On" : "
 export default async function AdminSettingsPage() {
   await requireAdmin();
   const settings = await prisma.platformSetting.findMany({ orderBy: { key: "asc" } });
+  const initialBaseUrl = settings.find((setting) => setting.key === "demo_payment_base_url")?.value;
+  const initialName = settings.find((setting) => setting.key === "demo_payment_payee_name")?.value;
   return (
     <>
-      <PageHeader title="Platform settings" description="Rules, deadlines and limits currently stored in the database." />
-      <Notice>Settings are read-only for now. Editing them, with every change authorised and logged, is built in Milestone 10.</Notice>
+      <PageHeader title="Platform settings" description="Rules, deadlines, limits and the demo wallet QR site address." />
+      <Notice>Most platform settings are read-only. Admins with settings permission can update the demo wallet QR base URL below.</Notice>
+      <Card><CardHeader title="Demo wallet links" description="Controls the payee name and site address shown with the mock QR." /><div className="p-5 sm:p-6"><DemoBaseUrlForm initialName={typeof initialName === "string" ? initialName : ""} initialValue={typeof initialBaseUrl === "string" ? initialBaseUrl : ""} /></div></Card>
       <Card className="overflow-hidden">
         <CardHeader title="Current values" />
         {settings.length === 0 ? <EmptyState icon={<Settings aria-hidden className="h-6 w-6" />} title="No settings stored" description="Run the database seed to load the default settings." /> : (
